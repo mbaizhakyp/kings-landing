@@ -1,4 +1,33 @@
-# 3D City performance
+# 3D city performance
+
+## Portfolio release 1.0
+
+Compared the [previous Pages viewer](https://github.com/mbaizhakyp/kings-landing/tree/92393958e5fadf568499b9fd65d9eae97774205f) with the new atlas on the same Apple M3, headless Chrome with ANGLE Metal, at 1360 × 780. Both used the default settings. Start from the gallery and enter 3D. The optional effects, sound, guided flight and studio were off. This comparison excludes the landing page and its video.
+
+**All 12 decoded images matched exactly** in each pair of runs. The images cover moving and stationary frames at six locations. Reassembling the 46 chunks restored all 137,476,588 uncompressed geometry bytes. The 105 other atlas assets matched their pinned hashes.
+
+| Measure | Previous | Portfolio |
+| --- | ---: | ---: |
+| Median pan submissions across six views | 31.07/s | 31.13/s |
+| Median time to settle after a pan | 227 ms | 232 ms |
+| Full-detail load at 8.5 MB/s and 25 ms latency | 9.58 s | 9.56 s |
+
+These are one throttled interaction run per version, using the same local server. The isolated draw tests below pool five passes per version, alternating order. Each cell is the median time in milliseconds for 85 moving or 15 warm full-detail draws per location, including GPU readback.
+
+| View | Moving before | Moving after | Full before | Full after |
+| --- | ---: | ---: | ---: | ---: |
+| Blackwater Bay | 4.0 | 4.7 | 63.1 | 63.9 |
+| Flea Bottom | 3.0 | 3.1 | 40.9 | 42.4 |
+| Red Keep gate | 6.9 | 7.0 | 47.8 | 46.6 |
+| Market | 4.6 | 4.2 | 49.8 | 53.5 |
+| Sept steps | 4.5 | 4.4 | 56.1 | 58.0 |
+| Fountain | 2.3 | 2.5 | 58.2 | 59.1 |
+
+Pan throughput held steady in this run. Some full-detail timings rose, particularly the market at +3.7 ms. GPU timings varied across runs. The results establish image parity for the tested frames and do not guarantee equal speed on every device. Enabling animation adds GPU work. The portrait bay camera deliberately turns toward the Keep.
+
+For a same-machine comparison use the scripts below with the previous Pages branch at the linked commit on port 8001 and the new `/atlas.html` URL on port 8000. Compare within a session. The older measurements below were made separately under different frame scheduling conditions.
+
+## Earlier streaming and visibility work
 
 I tested the [previous viewer](https://github.com/mbaizhakyp/kings-landing/commit/01c38c62ce4a27afa7fcfb487303d15f938042ef) and the [optimized Pages build](https://github.com/mbaizhakyp/kings-landing/tree/92393958e5fadf568499b9fd65d9eae97774205f) locally in headless Chrome on an Apple M3 using ANGLE Metal. The viewport was 1360 × 780 CSS pixels. Results vary with GPU, browser, viewport and network.
 

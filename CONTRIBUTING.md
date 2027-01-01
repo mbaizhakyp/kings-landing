@@ -33,3 +33,9 @@ Use `--shots build/screens` to save checkpoints. The mobile flag uses a touch-en
 ## Pull requests
 
 Keep changes focused. Include test commands and describe any differences in frame time, download size, visual results or accessibility. Credit assets and document their redistribution rights. Keep the site usable without accounts, tracking scripts or third-party runtime services. Code contributions use the MIT license. [Art and media have separate terms](NOTICES.md).
+
+## Release checks
+
+Run `ci/check.sh` with Python, Node.js, FFmpeg and ffprobe installed. This validates source syntax and camera paths, builds the site, restores the mesh byte for byte and decodes both browser videos. Run the browser suite separately.
+
+[ci/checks.yml](ci/checks.yml) contains a GitHub Actions template for the same checks. It is inactive in this location. A maintainer with workflow write permission can move it to `.github/workflows/checks.yml`. Pages publishes the static output on the separate `gh-pages` branch.
