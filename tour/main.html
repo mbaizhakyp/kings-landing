@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111616">
+<title>King’s Landing · An atlas of the capital</title>
+<style>@@CSS@@</style></head>
+<body data-mode="gallery">
+@@ICONS@@
+<main id="experience" aria-label="King’s Landing">
+ <div id="stage" tabindex="0" role="region" aria-label="Explore the city">
+  <img id="plate" class="plane" draggable="false" alt="">
+  <div id="overPlate" class="plane" hidden><img id="alternate" draggable="false" alt=""></div>
+  <canvas id="sphere" class="plane" hidden></canvas>
+  <canvas id="scene" class="plane" hidden></canvas>
+  <div id="targets" class="plane" hidden></div>
+  <span id="inspectMark" hidden></span>
+  <div id="measureLayer" class="plane" hidden aria-hidden="true">
+   <svg id="rulerLine" stroke-width="2"><line id="spanLine"/></svg>
+   <div id="marker0"></div><div id="marker1"></div><output id="reading"></output>
+  </div>
+ </div>
+ <div id="divider" hidden tabindex="0" role="slider" aria-label="Lighting comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" title="Drag to compare the two skies">
+  <span id="leftLight"></span><div id="dividerGrip"><svg aria-hidden="true"><use href="#chevrons"/></svg></div><span id="rightLight"></span>
+ </div>
+ <div id="busy" role="status"><i></i><span id="busyText">Opening the bay</span></div>
+ <div id="failure" role="alert" hidden><h2 id="issue">This view is unavailable.</h2><p id="cause"></p><button id="returnGallery">Return to the gallery</button></div>
+ <div id="hud">
+  <div class="edge top"></div><div class="edge foot"></div>
+  <header>
+   <button class="brand" id="home" title="Blackwater Bay" aria-label="King’s Landing home"><svg aria-hidden="true"><use href="#crest"/></svg><span>King’s Landing</span></button>
+   <nav id="modes" aria-label="Viewing mode">
+    <button data-mode="gallery" aria-pressed="true" title="Gallery · 1">Gallery</button>
+    <button data-mode="tour" aria-pressed="false" title="360° tour · 2">360° tour</button>
+    <button data-mode="model" aria-pressed="false" title="3D city · 3">3D city</button>
+   </nav>
+   <div id="topTools">
+    <button class="tool hasText" data-icon="map" id="mapBtn" title="City map · M" aria-label="City map"><span>Map</span></button>
+    <button class="tool" id="infoBtn" data-icon="info" title="About and controls · ?" aria-label="About and controls"></button>
+    <button class="tool" id="sizeBtn" data-icon="big" title="Full screen · F" aria-label="Full screen"></button>
+   </div>
+  </header>
+  <aside id="context" aria-label="View controls">
+   <button class="contextBtn galleryOnly" data-icon="lighting" id="compareBtn" aria-pressed="false" title="Compare light · C" hidden><span>Compare light</span></button>
+   <button class="contextBtn galleryOnly" data-icon="fit" id="fitBtn" aria-pressed="false" title="Show the full frame"><span>Full frame</span></button>
+   <button class="contextBtn tourOnly" data-icon="pin" id="targetBtn" aria-pressed="true" title="Show destinations · P"><span>Destinations</span></button>
+   <button class="contextBtn modelOnly" data-icon="sun" id="lightBtn" title="Lighting · L" aria-expanded="false"><span id="lightLabel">Light</span></button>
+   <button class="contextBtn modelOnly" data-icon="orbit" id="travelBtn" title="Switch between orbit and look around · V" aria-pressed="false"><span id="travelLabel">Orbit</span></button>
+   <button class="contextBtn modelOnly" data-icon="footprints" id="walkBtn" aria-label="Walk" title="Walk at eye level · G" aria-controls="walkBox" aria-pressed="false" aria-expanded="false"><span>Walk</span></button>
+   <button class="contextBtn" data-icon="target" id="inspectBtn" aria-pressed="false" title="Identify a surface · B" aria-label="Inspect"><span>Inspect</span></button>
+   <button class="contextBtn" aria-label="Measure" data-icon="measure" id="rulerBtn" title="Measure a distance · T" aria-pressed="false"><span>Measure</span></button>
+  </aside>
+  <div id="sideTools">
+   <button id="compass" title="Face north" aria-label="Face north" class="spatial"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" stroke="currentColor" stroke-opacity=".55" stroke-width=".8"/><g id="needle"><text x="31" y="13" stroke="none" fill="currentColor" text-anchor="middle" font-family="Georgia,serif" font-size="10">N</text><path d="M31 16l-5 21 5-6 5 6-5-21Z" fill="currentColor" stroke="none"/><path d="M31 48l-4-9 4-5 4 5Z" fill="none" stroke-width=".7"/><path d="M4 31h4M54 31h4M31 54v4" stroke-width="1"/></g></svg></button>
+   <div class="rail">
+    <button class="tool" data-icon="plus" id="zoomIn" aria-label="Zoom in" title="Zoom in · +"></button>
+    <button class="tool" data-icon="minus" id="zoomOut" aria-label="Zoom out" title="Zoom out · −"></button>
+    <button class="tool" data-icon="reset" id="resetBtn" aria-label="Reset view" title="Reset view · R"></button>
+   </div>
+   <div class="rail auxiliary">
+    <button class="tool" data-icon="camera" id="frameBtn" aria-label="Export camera" title="Export camera for Blender · K" aria-haspopup="dialog"></button>
+    <button class="tool" data-icon="download" id="saveBtn" aria-label="Save image" title="Save image"></button>
+    <button class="tool" data-icon="hidden" id="hideBtn" aria-label="Hide controls" title="Hide controls · H"></button>
+   </div>
+  </div>
+  <footer>
+   <section id="legend" aria-live="polite" aria-atomic="true">
+    <div id="eyebrow"><span id="ordinal"></span><b></b><span id="period"></span></div>
+    <h1 id="headline">Blackwater Bay</h1>
+    <div id="caption"></div>
+   </section>
+   <section class="film" id="film" aria-label="View selection">
+    <button id="back" data-icon="left" class="arrow" aria-label="Previous view" title="Previous view · ←"></button>
+    <div id="strip"></div>
+    <div id="modelSelect" class="modelOnly">
+     <svg aria-hidden="true"><use href="#camera"/></svg>
+     <select id="cameras" aria-label="Choose viewpoint" title="Choose viewpoint"></select>
+     <svg aria-hidden="true"><use href="#down"/></svg>
+    </div>
+    <button id="next" data-icon="right" class="arrow" aria-label="Next view" title="Next view · →"></button>
+   </section>
+  </footer>
+  <section class="panel" id="inspectCard" aria-live="polite" aria-label="Model detail" hidden>
+   <div class="row"><small id="buildingGroup"></small><button class="tool" data-icon="close" id="inspectClose" title="Close detail" aria-label="Close detail"></button></div>
+   <h2 id="structure"></h2><p id="interpretation"></p>
+   <dl>
+    <div id="materialLine"><dt>Surface</dt><dd id="finishName"></dd></div>
+    <div><dt>Above water</dt><dd id="inspectHeight"></dd></div>
+    <div><dt>From camera</dt><dd id="inspectRange"></dd></div>
+   </dl>
+   <button id="inspectWalk" class="textBtn" data-icon="footprints" hidden>Walk here</button>
+   <button id="inspectFocus" class="textBtn" data-icon="orbit"><span id="focusLabel">Center this point</span></button>
+  </section>
+  <section id="walkBox" class="panel" aria-label="Start walking" hidden>
+   <div class="row"><h2>Explore on foot</h2><button class="tool" data-icon="close" id="walkClose" title="Close" aria-label="Close walking options"></button></div>
+   <p>Choose a start or click clear ground.</p>
+   <div id="walkStarts"></div>
+   <div id="walkHint">Eye height 1.68 m <b>·</b> W A S D to move</div>
+  </section>
+  <div id="walkPad" class="modelOnly" aria-label="Walk controls" hidden>
+   <button class="tool" data-icon="down" data-dir="w" aria-label="Step forward"></button>
+   <button class="tool" data-icon="down" data-dir="a" aria-label="Step left"></button>
+   <button class="tool" data-icon="down" data-dir="s" aria-label="Step back"></button>
+   <button class="tool" data-icon="down" data-dir="d" aria-label="Step right"></button>
+  </div>
+  <div id="lightBox" class="panel" aria-label="Lighting" hidden>
+   <div class="row"><h2>Lighting</h2><button class="tool" data-icon="close" id="lightClose" title="Close lighting" aria-label="Close lighting"></button></div>
+   <div id="rigs"></div>
+   <label for="azimuth">Sun bearing<output id="azVal"></output></label>
+   <input type="range" id="azimuth" min="-180" max="180" step="1" value="0">
+   <label for="elevation">Altitude<output id="elVal"></output></label>
+   <input type="range" id="elevation" min="1" max="85" step="1">
+   <button class="textBtn" id="lightReset" data-icon="reset">Restore light</button>
+  </div>
+ </div>
+ <button id="showBtn" class="tool" title="Show controls · H" aria-label="Show controls" data-icon="eye" hidden></button>
+ <div id="note" role="status" hidden></div>
+</main>
+<dialog id="atlas" aria-labelledby="mapHead">
+ <div class="sheet">
+  <div id="mapArea">
+   <div id="chart">
+    <img id="plan" alt="Plan of the three hills, the city walls and Blackwater Bay" draggable="false">
+    <svg id="stems" viewBox="0 0 2870 2100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="pins"></div>
+   </div>
+  </div>
+  <section id="register">
+   <div class="row"><div><small>King’s Landing</small><h2 id="mapHead">The city plan</h2></div><button class="tool" data-icon="close" id="mapClose" title="Close map" aria-label="Close map"></button></div>
+   <div class="mapChoice"><button id="stops" aria-pressed="true">360° stops</button><button id="places" aria-pressed="false">3D locations</button><button id="footMap" aria-pressed="false">On foot</button></div>
+   <p id="mapHint" aria-live="polite"></p>
+   <div id="pinList"></div>
+   <button class="textBtn" data-icon="download" id="mapSave">Save the map</button>
+  </section>
+ </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideHead">
+ <div class="row"><div><small>Field notes</small><h2 id="guideHead">King’s Landing</h2></div><button id="guideClose" class="tool" data-icon="close" title="Close guide" aria-label="Close guide"></button></div>
+ <p>Explore the intact capital before the fall of the Great Sept. The stills and panoramas were rendered from one Blender model. The live 3D view uses a lighter version of that geometry.</p>
+ <div class="helpRow"><svg><use href="#camera"/></svg><div><h3>Gallery</h3><p>Scroll or pinch to zoom. Drag to pan. Double-click a detail to enlarge it. Choose Compare light or press C on paired views to move between daylight and blue hour. Full frame shows the entire composition.</p></div></div>
+ <div class="helpRow"><svg><use href="#pano"/></svg><div><h3>360° tour</h3><p>Drag to look around. Select a marker to visit another location. The chart on the quarterdeck opens the map.</p></div></div>
+ <div class="helpRow"><svg><use href="#cube"/></svg><div><h3>3D city</h3><p>Drag to orbit or switch to Look around. Shift-drag to pan. Double-click to center a surface. Use W A S D to move and Q or E to descend or rise. Map → 3D locations lets you choose any spot.</p></div></div>
+ <div class="helpRow"><svg><use href="#footprints"/></svg><div><h3>Walk at eye level</h3><p>Choose Map → On foot and click a gold street or a pin. In 3D city, press G to stand 1.68 m above the ground. Drag to look around, walk with W A S D and hold Shift for a faster pace. Double-click clear ground to move there. Press G again to leave.</p></div></div>
+ <div class="helpRow"><svg><use href="#measure"/></svg><div><h3>Inspect and measure</h3><p>In any view, press B and click a surface to identify it. Choose Explore in 3D to orbit that point. Press T and pick two points for an approximate distance, span and rise. Measurements use the viewer mesh. Fine details can differ from the rendered image.</p></div></div>
+ <div class="helpRow"><svg><use href="#camera"/></svg><div><h3>Export a camera</h3><p>Press K in any view to preview a 16:9 crop. Import the camera into the Blender project to render that composition.</p></div></div>
+ <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> Views</span><span><kbd>M</kbd> Map</span><span><kbd>R</kbd> Reset</span><span><kbd>H</kbd> Controls</span><span><kbd>F</kbd> Full screen</span></div>
+ <p class="fine">This is an exterior interpretation based on selected screen references. Streets, hidden elevations and distances are inferred. One model unit represents one meter. Textures and environmental assets by Poly Haven, CC0. See the project guide for references.</p>
+</dialog>
+<dialog id="cameraLab" aria-labelledby="lensTitle">
+ <div class="row"><div><small>Camera for Blender &nbsp; / &nbsp; 16:9</small><h2 id="lensTitle"></h2></div><button id="lensClose" class="tool" data-icon="close" title="Close camera" aria-label="Close camera"></button></div>
+ <canvas id="lensProof" width="1280" height="720" aria-label="Camera frame preview"></canvas>
+ <dl id="lensDetails">
+  <div><dt>Focal length</dt><dd id="lensFocal"></dd></div>
+  <div><dt>Above water</dt><dd id="lensLevel"></dd></div>
+  <div><dt>Scene</dt><dd id="lensSky"></dd></div>
+ </dl>
+ <p id="lensHint"></p>
+ <p>Open the project, choose the scene and use <strong>File → Import → Universal Scene Description</strong>. Select the imported camera, then choose <strong>View → Cameras → Set Active Object as Camera</strong>. Render at 16:9.</p>
+ <button class="textBtn" data-icon="download" id="saveCamera">Save camera (.usda)</button>
+</dialog>
+<noscript>This local atlas needs JavaScript. You can also open the full-size stills or the Blender project.</noscript>
+@@FILES@@
+</body></html>
