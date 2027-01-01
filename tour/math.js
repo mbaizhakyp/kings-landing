@@ -25,13 +25,21 @@ function bytesFrom(key){
  for(let i=0;i<s.length;i++)buf[i]=s.charCodeAt(i);
  return buf;
 }
+function mediaURL(key,type='image/webp'){
+ const external=$('bin-'+key).dataset.url;
+ if(external)return external;
+ if(type==='image/svg+xml'||key.startsWith('thumb-'))return 'data:'+type+';base64,'+source64(key);
+ return URL.createObjectURL(new Blob([bytesFrom(key)],{type}));
+}
 async function decompress(key){
- const blob=new Blob([bytesFrom(key)]);
- if(!window.DecompressionStream)throw Error('This browser cannot unpack the city mesh. Open this file in a recent desktop browser.');
- return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+ const external=$('bin-'+key).dataset.url;
+ const response=external?await fetch(external):new Response(bytesFrom(key));
+ if(!response.ok)throw Error('Could not load the city. Please refresh and try again.');
+ if(!window.DecompressionStream)throw Error('This browser cannot unpack the city mesh. Open the viewer in a recent desktop browser.');
+ return new Response(response.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
 }
 async function loadBitmap(key){
- const url=URL.createObjectURL(new Blob([bytesFrom(key)],{type:'image/webp'}));
+ const url=mediaURL(key);
  try{
   const im=new Image();im.src=url;
   await im.decode();return im;
@@ -39,7 +47,7 @@ async function loadBitmap(key){
 }
 function makeContext(canvas){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,stencil:false,depth:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
- if(!gl)throw Error('WebGL 2 is unavailable here. Open this file in a desktop browser with graphics acceleration enabled.');
+ if(!gl)throw Error('WebGL 2 is unavailable here. Open the viewer in a desktop browser with graphics acceleration enabled.');
  return gl;
 }
 function compile(gl,vert,frag){

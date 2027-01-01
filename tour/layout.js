@@ -26,7 +26,7 @@ function icon(btn,name){
 }
 function dl(blob,title){
  const a=document.createElement('a');if(!blob)return notice('This browser could not save the view.');
- const url=URL.createObjectURL(blob);a.href=url;a.download=title;a.hidden=true;
+ const url=typeof blob==='string'?blob:URL.createObjectURL(blob);a.href=url;a.download=title;a.hidden=true;
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
@@ -38,7 +38,7 @@ function saveView(){
   const canvas=$('scene');
   if(!city||!city.ready||!canvas.width)return;
   try{city.draw(false);canvas.toBlob(b=>dl(b,'King’s Landing — '+c.title+'.png'),'image/png')}catch(e){notice('The snapshot could not be saved.')}
- }else dl(new Blob([bytesFrom(c.key)],{type:'image/webp'}),'King’s Landing — '+c.title+(S.mode==='tour'?' 360°':'')+'.webp');
+ }else dl(mediaURL(c.key),'King’s Landing — '+c.title+(S.mode==='tour'?' 360°':'')+'.webp');
 }
 let messageTimer,waitTimer;
 function notice(msg,delay=2360){
@@ -79,7 +79,7 @@ function paintStrip(){
   if(S.mode!=='model')prevNext().forEach((row,i)=>{
    const b=el('button','shot');b.title=row.title;b.setAttribute('aria-label',row.title);
    const img=el('img');img.alt='';img.draggable=false;
-   img.src='data:image/webp;base64,'+source64('thumb-'+row.key);b.appendChild(img);
+   img.src=mediaURL('thumb-'+row.key);b.appendChild(img);
    b.addEventListener('click',()=>selectView(S.mode,i));strip.appendChild(b);
   });
  }
@@ -194,7 +194,7 @@ function initToolbar(){
  $('returnGallery').onclick=()=>selectView('gallery',S.gallery);
  $('infoBtn').onclick=()=>$('guide').showModal();$('guideClose').onclick=()=>$('guide').close();
  $('mapBtn').onclick=()=>openMap();$('mapClose').onclick=()=>$('atlas').close();
- $('mapSave').onclick=()=>dl(new Blob([bytesFrom('atlas')],{type:'image/svg+xml'}),'King’s Landing — City plan.svg');
+ $('mapSave').onclick=()=>dl(mediaURL('atlas','image/svg+xml'),'King’s Landing — City plan.svg');
  $('stops').onclick=()=>drawMap(false);$('places').onclick=()=>drawMap(true);$('footMap').onclick=()=>drawMap(true,true);
  for(const id of ['atlas','guide','cameraLab'])$(id).addEventListener('click',ev=>{
   const r=$(id).getBoundingClientRect();

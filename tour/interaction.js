@@ -184,7 +184,7 @@ function initInteraction(){
    if(surface==='scene'){city=null;cityWork=null;inFlight=null}
    else skyBox=null;
    if((surface==='scene'&&S.mode==='model')||(surface==='sphere'&&S.mode==='tour')){
-    ++S.sequence;reportIssue(Error('The browser paused graphics to free memory. You can still use the gallery or reopen this file.'));
+    ++S.sequence;reportIssue(Error('The browser paused graphics to free memory. You can still use the gallery or reload the viewer.'));
    }
   });
   canvas.addEventListener('webglcontextrestored',()=>{

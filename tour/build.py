@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import re
+import shutil
 
 ROOT = Path(__file__).resolve().parent
 MEDIA = ROOT / "media"
@@ -42,15 +43,24 @@ def unpack(page, manifest):
     if seen != set(manifest):
         raise ValueError(f"Missing media: {sorted(set(manifest)-seen)}")
 
-def build(target, manifest):
+def build(target, manifest, web=False):
     template = read("main.html").replace("@@CSS@@", read("style.css")).replace("@@ICONS@@", read("icons.svg"))
     before, after = template.split("@@FILES@@")
     target.parent.mkdir(parents=True, exist_ok=True)
+    if web:
+        (target.parent / "media").mkdir(exist_ok=True)
+        (target.parent / ".nojekyll").touch()
     tmp = target.with_suffix(".building")
     with tmp.open("w", encoding="utf-8", newline="\n") as f:
         f.write(before)
         for key, (ext, _) in manifest.items():
-            data = (asset(key, ext)).read_bytes()
+            path = asset(key, ext)
+            if web:
+                name = f"{path.stem}-{manifest[key][1][:12]}.{ext}"
+                shutil.copyfile(path, target.parent / "media" / name)
+                f.write(f'<script id="bin-{key}" type="application/octet-stream" data-url="media/{name}"></script>\n')
+                continue
+            data = path.read_bytes()
             tag = base64.b64encode(data).decode("ascii")
             f.write(f'<script id="bin-{key}" type="application/octet-stream">{tag}</script>\n')
         f.write("<script>\n")
@@ -71,6 +81,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--from-html", type=Path, help="Import media from the v0.1.0 viewer once")
     ap.add_argument("--output", type=Path, default=ROOT.parent / "build" / "index.html")
+    ap.add_argument("--web", action="store_true", help="Serve assets separately over HTTP")
     args = ap.parse_args()
     manifest = json.loads(read("media.json"))
     if args.from_html:
@@ -79,5 +90,5 @@ if __name__ == "__main__":
         unpack(args.from_html, manifest)
     if not (asset("mesh", "bin")).is_file():
         ap.error("First run: add --from-html Explore-Kings-Landing.html from the GitHub release")
-    build(args.output, manifest)
-    print(f"Wrote {args.output} with {len(manifest)} embedded assets")
+    build(args.output, manifest, args.web)
+    print(f"Wrote {args.output} with {len(manifest)} assets")

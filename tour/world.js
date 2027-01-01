@@ -12,7 +12,7 @@ const mapPlaces=[
  ['The western road','The western road',[-2024,265],[-1945,24]]
 ];
 const pinOffsets={Pit:[-643,1165],Deck:[-392,-366],Gate:[-563,20],Court:[119,-180],Aegon:[-300,401],Ruin:[-378,1037],Market:[-1305,100],Steps:[-935,481],Lights:[-1545,473],Palace:[366,244],Harbor:[-771,-397],Road:[-1911,704],Aloft:[-954,778]};
-function openMap(){if(!$('plan').getAttribute('src'))$('plan').src='data:image/svg+xml;base64,'+source64('map');drawMap(S.mode==='model',!!S.walk);$('atlas').showModal()}
+function openMap(){if(!$('plan').getAttribute('src'))$('plan').src=mediaURL('map','image/svg+xml');drawMap(S.mode==='model',!!S.walk);$('atlas').showModal()}
 function jumpMap(ev){
  if(ev.target.tagName!=='IMG'||$('places').getAttribute('aria-pressed')!=='true')return;
  const [u,v]=logicalUV(ev.clientX,ev.clientY,$('plan').getBoundingClientRect());
@@ -139,7 +139,7 @@ function changePicture(f,u,v){
 }
 let lastSlide=null,skyBox=null,city=null,cityWork=null,cacheSequence=0;
 async function plateView(row,number){
- const url=URL.createObjectURL(new Blob([bytesFrom(row.key)],{type:'image/webp'}));
+ const url=mediaURL(row.key);
  const img=new Image();img.src=url;
  try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}
  if(number!==S.sequence){URL.revokeObjectURL(url);return}

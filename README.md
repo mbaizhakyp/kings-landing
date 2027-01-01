@@ -1,8 +1,10 @@
 # King’s Landing
 
-![The city above Blackwater Bay at sunset](docs/sunset.png)
+**[Explore King’s Landing in your browser](https://mbaizhakyp.github.io/kings-landing/)** · Gallery, 360° panoramas and a walkable 3D city
 
-Explore King’s Landing before its destruction, from the waterfront to the steps of the Great Sept. This unofficial reconstruction combines a procedural Blender city with an offline WebGL viewer. The street plan and building dimensions are interpretations of screen references, with inferred geometry where the city is unseen.
+[![The city above Blackwater Bay at sunset](docs/sunset.png)](https://mbaizhakyp.github.io/kings-landing/)
+
+Explore King’s Landing before its destruction, from the waterfront to the steps of the Great Sept. This unofficial reconstruction combines a procedural Blender city with a WebGL viewer that runs online or offline. The street plan and building dimensions are interpretations of screen references, with inferred geometry where the city is unseen.
 
 **[Download the interactive viewer](https://github.com/mbaizhakyp/kings-landing/releases/download/v0.1.0/Explore-Kings-Landing.html)** · [Watch the preview](https://github.com/mbaizhakyp/kings-landing/releases/download/v0.1.0/Kings-Landing-Preview.mp4) · [City plan](docs/city-plan.svg) · [Illustrated guide](https://github.com/mbaizhakyp/kings-landing/releases/download/v0.1.0/Kings-Landing-Guide.pdf)
 
@@ -30,6 +32,17 @@ python3 tour/build.py
 ```
 
 Open `build/index.html` locally. The release HTML supplies the media only. The builder reads the application code and catalogues from `tour/`.
+
+### Web viewer
+
+After importing the media as above, build the site and serve it locally.
+
+```sh
+python3 tour/build.py --web --output build/site/index.html
+python3 -m http.server --directory build/site 8000
+```
+
+Visit [localhost on port 8000](http://localhost:8000/). GitHub Pages serves the contents of this build from the root of the `gh-pages` branch. The browser loads images on demand. The first use of 3D or geometry tools fetches about 62 MiB of compressed geometry. Use a desktop browser with WebGL 2 and hardware acceleration for the best performance.
 
 ### Procedural city
 

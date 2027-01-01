@@ -46,7 +46,7 @@ async function compareLight(){
  if(!v){notice('Choose '+INDEX.gallery.filter(a=>INDEX.gallery.some(b=>a.cam===b.cam&&a.sun!==b.sun)).slice(0,2).map(i=>i.title).join(' or ')+' to compare lighting.');return}
  const n=++w.request;
  w.wanted=true;setComparisonUI();
- const url=URL.createObjectURL(new Blob([bytesFrom(v.key)],{type:'image/webp'}));
+ const url=mediaURL(v.key);
  try{
   const temp=new Image();temp.src=url;await temp.decode();
   if(n!==w.request){URL.revokeObjectURL(url);return}

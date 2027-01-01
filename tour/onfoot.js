@@ -156,7 +156,7 @@ function initWalk(){
  $('inspectWalk').onclick=()=>{if(S.selected)standOn(S.selected)};
  for(const [name,key,label] of footStarts){
   const button=el('button'),thumb=el('img');thumb.alt='';thumb.draggable=false;
-  if($('bin-thumb-'+key))thumb.src='data:image/webp;base64,'+source64('thumb-'+key);
+  if($('bin-thumb-'+key))thumb.src=mediaURL('thumb-'+key);
   button.append(thumb,el('span','',label));button.onclick=()=>startOnFoot(name);$('walkStarts').append(button);
  }
  window.addEventListener('keyup',e=>releaseFoot(e.key.toLowerCase()));
