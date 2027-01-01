@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 MEDIA = ROOT / "media"
 SOURCES = ("math", "shading", "streaming", "rays", "visibility", "edition", "renderer")
 CONTROLS = ("layout", "world", "compare", "survey", "ground",
-            "onfoot", "lanes", "camera", "studio", "interaction")
+            "onfoot", "lanes", "camera", "dragon", "studio", "interaction")
 DATA = {"MODEL": "geo/city", "INDEX": "index", "TABLE": "table", "FARMS": "farms"}
 ITEM = re.compile(rb'<script id="bin-([A-Za-z0-9_-]+)" type="application/octet-stream">([A-Za-z0-9+/=]+)</script>')
 

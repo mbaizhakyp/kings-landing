@@ -37,6 +37,6 @@ if (site/'atlas.html').exists():
     for path in re.findall(r'(?:src|href)="([^"#?]+)', landing):
         if not path.startswith(('https://','http://')):
             assert (site/path).is_file(), path
-    for path in ['art/cover.jpg','art/clay.webp','art/material.webp','harbor.mp4','sound/quay.m4a','sound/wind.m4a','sound/street.m4a','sound/garden.m4a']:
+    for path in ['dragon/wyvern.bin','art/cover.jpg','art/clay.webp','art/material.webp','harbor.mp4','sound/quay.m4a','sound/wind.m4a','sound/street.m4a','sound/garden.m4a']:
         assert (site/path).stat().st_size > 1000, path
     print('Portfolio assets and links passed.')

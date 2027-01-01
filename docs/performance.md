@@ -101,3 +101,17 @@ for p in images:
     with Image.open(p) as a, Image.open(Path("build/after") / p.name) as b:
         assert a.size == b.size and a.convert("RGBA").tobytes() == b.convert("RGBA").tobytes(), p
 ```
+
+## Dragon flight
+
+The [pre-dragon release](https://github.com/mbaizhakyp/kings-landing/tree/fc974fcf96be6399b811747f5c6712a20e361771) and dragon-enabled atlas ran on the same Apple M3 with ANGLE Metal and Chrome at 1360 × 780. Each version ran three times, in pairs with alternating order, across the six views above. The table uses the median of 18 camera movements and three full-detail loads per version. The local test server used 8.5 MB/s and 25 ms simulated latency. The final pair includes a refinement to the stationary animation scheduler and follow-camera framing.
+
+| Measure | Before | With dragon |
+| --- | ---: | ---: |
+| Pan submissions per second | 31.09 | 31.24 |
+| Time to settle after a pan | 231.2 ms | 231.6 ms |
+| Full city load | 9.60 s | 9.65 s |
+
+These small differences fall within the variation between runs. A city load ends when the city is ready. The separate 1,425,067-byte dragon pack loads asynchronously and may finish later. The dragon was enabled throughout the new runs, and its visibility varied with viewpoint. The benchmark measures ordinary navigation, not continuous follow-camera playback.
+
+With animation disabled via `?dragon=off`, all twelve reference images matched pixel for pixel. A stationary camera facing the dragon recorded 51 animation updates in 1.7 seconds in a separate test. The visible dragon adds recurring GPU work that the original idle city can avoid. Use **Studio → Flight → Show dragon over the city** to turn it off.

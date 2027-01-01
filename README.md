@@ -15,6 +15,8 @@ This unofficial fan reconstruction imagines the capital with the Great Sept stil
 
 ## Take a tour
 
+- [Follow the dragon](https://mbaizhakyp.github.io/kings-landing/atlas.html?mode=model&dragon=follow) over Blackwater Bay and the three hills. Open **Studio → Flight** to toggle it. Based on [Wyvern by vinish.dev](https://vinish.dev/free-3d-models/dragons), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with new geometry, materials and motion. [Build notes](docs/architecture.md#dragon-flight)
+
 - [Fly over the city](https://mbaizhakyp.github.io/kings-landing/atlas.html?mode=model&flight=1) or use **J → Flight** to pilot the camera. With reduced motion, start the tour manually.
 - [Visit the garden in 360°](https://mbaizhakyp.github.io/kings-landing/atlas.html?mode=tour&view=Court) or [try blue hour](https://mbaizhakyp.github.io/kings-landing/atlas.html?mode=model&studio=sky&time=21).
 - In 3D, use **G** to walk, **WASD** to move and drag to look around. **R** resets the camera. **I** opens the guide.

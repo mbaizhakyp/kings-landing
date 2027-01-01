@@ -61,7 +61,7 @@
 <article><a href="atlas.html?mode=model&amp;view=Bells"><img loading="lazy" src="art/Bells.webp" alt="Great Sept and its seven bell towers"><small>Visenya’s Hill</small><h3>The Great Sept ↗</h3></a><p>Built long after the founding of the city, the Sept stands intact in this interpretation. Try counting the steps up from the square.</p><a class="link" href="atlas.html?mode=tour&amp;view=Steps">Climb the steps in 360°</a></article>
 <article><a href="atlas.html?mode=model&amp;view=Dragonpit"><img loading="lazy" src="art/Rhaenys.webp" alt="The broken ring of the Dragonpit"><small>Rhaenys’s Hill</small><h3>The Dragonpit ↗</h3></a><p>Once a home for royal dragons, the enclosure now sits open to the sky. Look through the fallen arches toward the harbor.</p><a class="link" href="atlas.html?mode=tour&amp;view=Ruin">Enter the ruins in 360°</a></article>
 </div>
-<div class="paths"><a href="atlas.html?mode=model&amp;flight=1">Fly over the city ↗</a><a href="atlas.html?mode=model&amp;studio=sky&amp;time=21">Explore after dark ↗</a><a href="atlas.html?map=1">Open the map ↗</a><a href="atlas.html">Browse the gallery ↗</a></div>
+<div class="paths"><a href="atlas.html?mode=model&amp;dragon=follow">Follow the dragon ↗</a><a href="atlas.html?mode=model&amp;flight=1">Fly over the city ↗</a><a href="atlas.html?mode=model&amp;studio=sky&amp;time=21">Explore after dark ↗</a><a href="atlas.html?map=1">Open the map ↗</a><a href="atlas.html">Browse the gallery ↗</a></div>
 </section>
 <section class="wrap" id="build">
 <div class="small rule">02 &nbsp; Behind the build</div>
@@ -75,7 +75,7 @@
 <div class="stats"><div>8,442<small>Homes</small></div><div>96<small>House designs</small></div><div>59<small>3D viewpoints</small></div><div>720<small>Film frames</small></div></div>
 <div class="grid notes">
 <article><small>01 / Blender</small><h3>A city in meters</h3><p>The streets follow the hills. Python places houses along their edges and varies the rooflines. Doorways, stairs and the deck of a ship give the camera a human scale.</p></article>
-<article><small>02 / WebGL 2</small><h3>Drawing less</h3><p>While you move, the renderer skips hidden geometry and reuses shadow maps. The full lighting pass returns when you stop. With the harbor animation off, the quiet city can stop drawing.</p><a class="link" href="https://github.com/mbaizhakyp/kings-landing/blob/main/docs/performance.md">Read the benchmarks ↗</a></article>
+<article><small>02 / WebGL 2</small><h3>Drawing less</h3><p>While you move, the renderer skips hidden geometry and reuses shadow maps. The full lighting pass returns when you stop. Switch off the dragon, rain and harbor motion to let the city rest.</p><a class="link" href="https://github.com/mbaizhakyp/kings-landing/blob/main/docs/performance.md">Read the benchmarks ↗</a></article>
 <article><small>03 / Cycles</small><h3>Six moving cameras</h3><p>For the film, six paths carry you from the fleet to the bells. Each frame has a depth pass for the final grade. The cuts follow an original score at 96 beats per minute.</p><a class="link" href="#film">Play the short film ↗</a></article>
 </div>
 <details><summary>Architecture in the real world</summary>
@@ -91,6 +91,7 @@
 <div class="small rule">03 &nbsp; About the project</div>
 <div class="split"><h2>Margulan<br>Baizhakyp</h2><div><p>I wanted to know what lies between the familiar views of King’s Landing. Could you leave the docks, cross a market and still recognize the skyline from a narrow alley?</p>
 <p>I directed this personal project with AI assistance from Codex for the procedural model, renderer, film pipeline, website and tests. The city is an unofficial interpretation of the world of <i>Game of Thrones</i>. Unseen streets and interiors required invention.</p>
+<p class="credit">Flying dragon adapted from <a href="https://vinish.dev/free-3d-models/dragons">Wyvern by vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. New horns, scales, shading and motion.</p>
 <a class="link" href="https://github.com/mbaizhakyp/kings-landing">Explore the code on GitHub ↗</a></div></div>
 </section>
 </main>

@@ -497,6 +497,7 @@ class CityRenderer{
   const tan=Math.tan(cam.fov*rad*.5),shift=(cam.shift||0)*2*aspect;
   const view={Fwd:a.f,Up:a.u,Right:a.r,Eye:eye,Fr:[tan*aspect,tan],Shift:shift,Planes:[Math.max(.073,Math.min(1.55,cam.range*.00141,Math.max(.088,(eye[2]-this.height(eye[0],eye[1]))*.026))),31000.]};
   this.draft=!!draft;
+  if(dragon.scene)stopWings();
   this.playback=null;
   const lighting=studioLight(this);
   if(!draft&&edition.layer!=='lit'){studyPass(this,view,lighting);return}
@@ -607,7 +608,8 @@ class CityRenderer{
    this.checked=true;
   }
  }
- present({w,h,view,lighting,draft,seaMirror,moving,pool,detail}){
+ present(state,restore=false){
+  const {w,h,view,lighting,draft,seaMirror,moving,pool,detail}=state;
   const gl=this.gl,seconds=performance.now()*.001%3600;
   if(moving){
    // Copy the cached static colour and depth. Only moving meshes and the
@@ -634,6 +636,7 @@ class CityRenderer{
   post.tex('Reflected',8,this.mirror.rgb);post.tex('RefDepth',9,this.mirror.depth);
   post.tex('Heights',10,this.heights);post.tex('Swell',14,this.swell);post.tex('Tracks',15,this.tracks);
   gl.drawArrays(gl.TRIANGLES,0,3);
+  if(!restore&&dragon.enabled)compositeWings(this,state);
  }
  focusAt(u,v){
   const {Eye:eye,Fwd,Right,Up,Shift,Fr}=this.view;

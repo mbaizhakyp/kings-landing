@@ -12,7 +12,7 @@ import build
 
 def publish(target):
     for path in SOURCE.iterdir():
-        if path.name in ('art', 'fonts', 'sound', 'reference'):
+        if path.name in ('art', 'dragon', 'fonts', 'sound', 'reference'):
             shutil.copytree(path, target / path.name, dirs_exist_ok=True)
         elif path.suffix in ('.svg', '.mp4', '.css', '.xml', '.vtt'):
             shutil.copy(path, target)

@@ -5,7 +5,13 @@
   <button data-tab="layers" aria-pressed="false">Layers</button><button data-tab="director" aria-pressed="false">Camera</button>
  </div>
  <div id="flightPage" class="studioPage">
-  <h3>Dragon’s-eye view</h3>
+  <div id="dragonTools" hidden>
+   <h3>Dragon flight</h3>
+   <p id="dragonHint">Circle the hills with the dragon or watch from the city.</p>
+   <button class="accent" id="chaseDragon">Follow the dragon</button>
+   <label class="checkRow"><input type="checkbox" id="showDragon">Show dragon over the city</label>
+  </div>
+  <h3>Guided flight</h3>
   <p>Glide from the fleet to the Red Keep, cross the three hills and return to the bay.</p>
   <button id="launchFlight" class="accent" data-icon="compassRose">Fly over the city</button>
   <div class="studioRow"><label for="flightSpeed">Cruising speed</label><select id="flightSpeed"><option value="0.5">½ speed</option><option selected value="1">Normal</option><option value="2">Double</option></select></div>

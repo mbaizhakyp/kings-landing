@@ -128,3 +128,7 @@ dialog::backdrop{background:#040a0cef}
 }
 @media(max-width:380px){.gold svg,#sceneName{display:none}.opening{padding-top:23vh}.actions{gap:13px}.brand{font-size:17px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,#loop{transition:none}}
+#about .credit{font-size:14px;color:#bfc9ca}
+.credit a{color:var(--gold)}
+.paths{gap:16px 20px}
+.paths a{font-size:clamp(21px,1.85vw,35px)}

@@ -85,3 +85,9 @@ These two references appear in the architecture comparison. The original files a
 ## Process
 
 Margulan Baizhakyp directed this personal project with Codex assistance on procedural modeling, code, camera choreography, postproduction, documentation and tests. The stills, panoramas, study layers and film depict the project model. The two location photographs above are shown separately.
+
+## Flying dragon
+
+[Wyvern by vinish.dev](https://vinish.dev/free-3d-models/dragons) is licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The author's [source GLB](https://vinish-models.pages.dev/dragons/wyvern.glb) supplies the skin, textures, skeleton and Fly animation.
+
+The web edition adapts the model with a swept crest and dorsal ridges, revised proportions, charcoal scales, red membranes, new shading and secondary movement. Blender bakes the skeleton and creates two simplified meshes. The browser animates the result along an original route. The adapted model in `portfolio/dragon/wyvern.bin` retains CC BY 4.0. The original software remains under MIT.

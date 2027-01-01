@@ -131,6 +131,7 @@ function snapshotURL(){
  url.searchParams.set('sun',S.light);
  if(edition.hour!==null)url.searchParams.set('time',edition.hour.toFixed(4));
  if(edition.weather!=='clear')url.searchParams.set('weather',edition.weather);
+ if(onlineEdition)url.searchParams.set('dragon',dragon.enabled?'on':'off');
  if(edition.layer!=='lit')url.searchParams.set('layer',edition.layer);
  return url.href;
 }
@@ -160,6 +161,7 @@ function cubicPath(index,t,field){
  return b.map((v,k)=>v+.5*t*((c[k]-a[k])+t*((2*a[k]-5*v+4*c[k]-d[k])+t*(3*(v-c[k])+d[k]-a[k]))));
 }
 function routePose(t){
+ if(edition.route?.dragon)return followDragon(t);
  const u=clamp(t,0,1)*(flightKnots.length-1),i=Math.min(flightKnots.length-2,Math.floor(u));
  const eye=cubicPath(i,u-i,0),focus=cubicPath(i,u-i,1),d=sub(focus,eye),range=len(d);
  Object.assign(S.cam,{focus,range,pitch:Math.asin(d[2]/range)*deg,yaw:Math.atan2(d[0],d[1])*deg,shift:0,fov:clamp(54/(innerWidth/innerHeight),31,70)});
@@ -176,7 +178,7 @@ function flyFrame(now){
  const route=edition.route;
  if(!route?.playing)return;
  if(document.hidden||S.mode!=='model'){pauseRoute();return}
- route.t=clamp(route.t+Math.min(100,now-route.last)*Number($('flightSpeed').value)/70000,0,1);
+ route.t=clamp(route.t+Math.min(100,now-route.last)*Number($('flightSpeed').value)/(route.dragon?dragonPeriod*1000:70000),0,1);
  route.last=now;routePose(route.t);
  if(route.t>=1){pauseRoute();return}
  flightFrame=requestAnimationFrame(flyFrame);
@@ -203,6 +205,7 @@ function launchRoute(){
 function exitRoute(keep=true){
  if(!edition.route)return;
  cancelAnimationFrame(flightFrame);flightFrame=0;
+ if(edition.route.dragon){dragon.clock=dragonTime();dragon.epoch=performance.now()}
  edition.route=null;$('routeBar').hidden=true;
  if(keep)updateSound();
  if(keep&&S.cam&&S.mode==='model'){
@@ -273,7 +276,7 @@ function clearWorld(){
  setWeather('clear');setSun('A');syncClock();
 }
 function modeExit(mode){
- haltAir();exitRoute(false);exitFree(false);studioOpen(false);stopDay();
+ stopWings();haltAir();exitRoute(false);exitFree(false);studioOpen(false);stopDay();
  if(mode!=='model'){
   $('thirds').hidden=$('performance').hidden=true;
   useLayer('lit',false);citySound?.pause();
@@ -282,6 +285,7 @@ function modeExit(mode){
 function modeEntered(){
  updateSound();
  if(S.mode==='model'){
+  if(onlineEdition&&dragon.enabled&&!dragon.asset&&!(S.sequence===1&&new URL(location.href).searchParams.get('dragon')==='follow'))enableDragon(true);
   syncClock();updateLens();
   $('performance').hidden=!edition.stats;
   $('thirds').hidden=!$('thirdsCheck').checked;
@@ -314,6 +318,7 @@ function handleStudioKey(ev,k){
  return false;
 }
 function initStudio(){
+ initDragon();
  $('studioBtn').onclick=()=>studioOpen($('studio').hidden);
  $('studioClose').onclick=()=>{studioOpen(false);$('studioBtn').focus()};
  for(const e of $('studioTabs').children)e.onclick=()=>choosePanel(e.dataset.tab);
@@ -375,6 +380,9 @@ function initStudio(){
 }
 async function startEdition(){
  const query=new URL(location.href).searchParams;
+ const choice=query.get('dragon');
+ dragon.enabled=onlineEdition&&(choice==='on'||choice==='follow'||(!choice&&!navigator.connection?.saveData&&!reducedMotion.matches));
+ $('showDragon').checked=dragon.enabled;
  const mode=['model','tour'].includes(query.get('mode'))?query.get('mode'):'gallery';
  const view=query.get('view');
  const place=mode==='model'?keys.indexOf(view):INDEX[mode].findIndex(r=>r.key===view);
@@ -394,7 +402,8 @@ async function startEdition(){
   if(query.has('weather'))setWeather(query.get('weather'));
   if(query.has('layer'))useLayer(query.get('layer'));
   if(query.has('studio'))studioOpen(true,query.get('studio'));
-  if(query.get('flight')==='1'){if(reducedMotion.matches)studioOpen(true,'flight');else launchRoute()}
+  if(choice==='follow')await enableDragon(true,true);
+  else if(query.get('flight')==='1'){if(reducedMotion.matches)studioOpen(true,'flight');else launchRoute()}
  }
  if(query.has('map'))openMap();
 }
