@@ -276,12 +276,25 @@ function focusHere(x,y){
  c.shift=0;S.look=false;
  protectEye();syncHeader();askDraw(false);
 }
-let request=0,inFlight=null,settle=0,wants=null,studioIdle=0;
-function askDraw(quick=true){
- if(S.mode!=='model'||!city||!city.ready)return;
- wants=!!quick;
+let request=0,inFlight=null,settle=0,wants=null,studioIdle=0,refinement=null;
+function cancelRefinement(){
+ clearTimeout(settle);refinement=null;wants=null;
+ if(request)cancelAnimationFrame(request);
+ request=0;
+}
+function refineAfter(ms){
  clearTimeout(settle);
- if(quick&&!presses.size)settle=setTimeout(()=>askDraw(false),214);
+ settle=setTimeout(()=>{
+  if(S.mode!=='model'||!city?.ready||presses.size||directions.size)return;
+  wants=false;
+  if(!request)request=requestAnimationFrame(sendDraw);
+ },ms);
+}
+function askDraw(quick=true){
+ if(S.mode!=='model'||!city?.ready)return;
+ // A new camera always wins over unfinished work for the previous pose.
+ refinement=null;wants=true;
+ if(!presses.size)refineAfter(quick?150:65);
  if(!request)request=requestAnimationFrame(sendDraw);
 }
 function sendDraw(){
@@ -291,12 +304,17 @@ function sendDraw(){
   if(g.clientWaitSync(inFlight,0,0)===g.TIMEOUT_EXPIRED){request=requestAnimationFrame(sendDraw);return}
   g.deleteSync(inFlight);inFlight=null;
  }
- const quick=wants;wants=null;
  try{
-  city.draw(quick);
+  if(wants===true){
+   wants=null;city.draw(true);
+  }else{
+   refinement??=city.render(false);wants=null;
+   if(refinement.next().done)refinement=null;
+  }
   inFlight=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();
+  if(refinement){request=requestAnimationFrame(sendDraw);return}
   labelDegrees(S.cam.yaw);paintMeasure();showMarker();
- }catch(e){reportIssue(e)}
+ }catch(e){cancelRefinement();reportIssue(e)}
 }
 async function modelView(row,id){
  if(!city){
@@ -305,7 +323,11 @@ async function modelView(row,id){
  }
  await cityWork;if(id!==S.sequence)return;
  city.changeSun(S.light,S.angle,S.lift);
- startModel(row);syncHeader();
+ startModel(row);
+ if(loadingPreview?.moved&&loadingPreview.sequence===id){
+  Object.assign(S.cam,loadingPreview.cam);protectEye();
+ }
+ stopPreview();syncHeader();
 }
 function setMeasure(enabled){
  if(enabled&&S.placing)stopWalking();
@@ -349,7 +371,8 @@ function paintMeasure(){
  read.style.left=clamp((x0+x1)*.5,pad,innerWidth-pad)+'px';read.style.top=clamp((y0+y1)*.5-34,36,innerHeight-36)+'px';
 }
 async function selectView(mode,position,drop=null){
- stopWalking();S.drop=drop;S.inspection=false;S.selected=null;S.surveyNo=(S.surveyNo||0)+1;
+ stopPreview();cancelRefinement();stopWalking();S.drop=drop;
+ if(mode!=='model'&&city?.ready)city.trim(Infinity);S.inspection=false;S.selected=null;S.surveyNo=(S.surveyNo||0)+1;
  $('inspectCard').hidden=$('inspectMark').hidden=true;
  const i=++S.sequence;clearComparison();
  clearTimeout(settle);setLightBox(false);
@@ -366,7 +389,7 @@ async function selectView(mode,position,drop=null){
   if(i!==S.sequence)return;
   $('plate').hidden=mode!=='gallery';$('sphere').hidden=mode!=='tour';$('scene').hidden=mode!=='model';
   if(mode==='tour')drawSphere();
-  if(mode==='model'){city.draw(false);labelDegrees(S.cam.yaw)}
+  if(mode==='model'){city.draw(true);refineAfter(75);labelDegrees(S.cam.yaw)}
   busy('');
- }catch(e){if(i===S.sequence)reportIssue(e)}
+ }catch(e){if(i===S.sequence){stopPreview();reportIssue(e)}}
 }

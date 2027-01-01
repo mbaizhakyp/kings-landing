@@ -37,7 +37,7 @@ function saveView(){
  if(S.mode==='model'){
   const canvas=$('scene');
   if(!city||!city.ready||!canvas.width)return;
-  try{city.draw(false);canvas.toBlob(b=>dl(b,'King’s Landing — '+c.title+'.png'),'image/png')}catch(e){notice('The snapshot could not be saved.')}
+  try{cancelRefinement();city.draw(false);canvas.toBlob(b=>dl(b,'King’s Landing — '+c.title+'.png'),'image/png')}catch(e){notice('The snapshot could not be saved.')}
  }else dl(mediaURL(c.key),'King’s Landing — '+c.title+(S.mode==='tour'?' 360°':'')+'.webp');
 }
 let messageTimer,waitTimer;

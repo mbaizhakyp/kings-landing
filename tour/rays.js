@@ -3,7 +3,7 @@
 // is low. It can run without reserving a 3D frame buffer for a static image.
 let meshWork=null,surveyMesh=null;
 function sceneMesh(){
- if(!meshWork)meshWork=decompress('mesh').catch(err=>{meshWork=null;throw err});
+ if(!meshWork)meshWork=streamCity().catch(err=>{meshWork=null;throw err});
  return meshWork;
 }
 class SurveyMesh {

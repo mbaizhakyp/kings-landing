@@ -46,7 +46,7 @@ function prepareCamera(){
  if(S.loading||!$('failure').hidden){notice('Wait for the view to finish opening.');return}
  try{
   const gallery=S.mode==='gallery',live=S.mode==='model',record=current();
-  if(live)city.draw(false);
+  if(live){cancelRefinement();city.draw(false)}
   const source=$(gallery?'plate':live?'scene':'sphere');
   const a=gallery?source.naturalWidth:source.width,b=gallery?source.naturalHeight:source.height;
   if(a<1||b<1)throw Error('No image');

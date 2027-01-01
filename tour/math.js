@@ -80,9 +80,13 @@ void main(){
  vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
  vUV=p;gl_Position=vec4(p*2.-1.,0.,1.);
 }`;
-function uploadCanvas(canvas,cap=4.2e6,ratio=1.7){
+function canvasSize(canvas,cap,ratio){
  const r=canvas.getBoundingClientRect(),a=Math.min(ratio,Math.max(.2,Math.sqrt(cap/Math.max(1,r.width*r.height))));
  const w=Math.max(1,Math.round(r.width*a)),h=Math.max(1,Math.round(r.height*a));
+ return {w,h};
+}
+function uploadCanvas(canvas,cap=4.2e6,ratio=1.7){
+ const {w,h}=canvasSize(canvas,cap,ratio);
  if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
  return {w,h};
 }

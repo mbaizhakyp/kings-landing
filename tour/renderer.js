@@ -27,7 +27,9 @@ class CityRenderer{
   if(blob.byteLength!=this.meta.raw)throw Error('The 3D data is incomplete');
   this.components=new Uint8Array(blob);
   this.main=compile(gl,cityGL,cityFrag);
-  this.moving=compile(gl,cityGL,movingFrag);
+  // RoadCut is only used by the coarse tiles. Opaque foreground geometry
+  // can use early depth rejection without executing a discard shader.
+  this.moving=compile(gl,cityGL,movingFrag.replace(/if\(RoadCut[^;]+discard;/,''));
   this.preview=compile(gl,camGL+`
    layout(location=0) in vec4 encoded;
    uniform vec3 MinP,Span;
@@ -61,15 +63,16 @@ class CityRenderer{
   this.heights=this.tex(this.meta.n,this.meta.n,gl.R8,gl.RED,gl.UNSIGNED_BYTE,this.hmap,true);
   let seed=634609;
   this.grain=this.tex(256,256,gl.R8,gl.RED,gl.UNSIGNED_BYTE,Uint8Array.from({length:65536},()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed>>>24;}),true,true);
+  // All diffuse layers are opaque. Retain every colour bit and mip level
+  // while dropping the unused alpha channel from the texture array.
   const S=gl.TEXTURE_2D_ARRAY;
   this.texArray=gl.createTexture();gl.bindTexture(S,this.texArray);
-  gl.texStorage3D(S,10,gl.RGBA8,512,512,tiles.length);
-  for(let i=0;i<tiles.length;++i)gl.texSubImage3D(S,0,0,0,i,512,512,1,gl.RGBA,gl.UNSIGNED_BYTE,tiles[i]);
+  gl.texStorage3D(S,10,gl.RGB8,512,512,tiles.length);
+  for(let i=0;i<tiles.length;++i)gl.texSubImage3D(S,0,0,0,i,512,512,1,gl.RGB,gl.UNSIGNED_BYTE,tiles[i]);
   gl.texParameteri(S,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(S,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.generateMipmap(S);
   const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(S,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-  // The two scalar maps share RG8 storage. Read only this file's embedded
-  // texture maps. No cross-origin assets are used by the offline viewer.
+  // The two scalar maps share lossless RG8 storage.
   this.reliefTex=gl.createTexture();gl.bindTexture(S,this.reliefTex);
   gl.texStorage3D(S,10,gl.RG8,512,512,tiles.length);
   const tmp=document.createElement('canvas');tmp.width=tmp.height=512;
@@ -92,10 +95,10 @@ class CityRenderer{
   gl.texParameteri(S,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(S,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.generateMipmap(S);
   if(ext)gl.texParameterf(S,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-  const [[v0,i0,last],[start,split,end]]=this.meta.streams;
-  const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,this.components.subarray(v0,i0),gl.STATIC_DRAW);
-  const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,this.components.subarray(i0,last),gl.STATIC_DRAW);
-  this.draws=[];
+  const primary=packSmall(gl,blob,this.meta.draw,false);
+  const {vbo,ibo}=primary;
+  this.indexBuffer=ibo;
+  this.draws=[];this.resident=[];
   this.foreground=[];let packed=0;
   const [rocksAt,rockBytes,rockIndices]=this.meta.normalStream;
   const normalBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,normalBuffer);
@@ -118,13 +121,13 @@ class CityRenderer{
     metric[4*i+3]=Math.sqrt(scale)*radius;
    }
    const normals=rockIndices[this.draws.length];
-   function record(buffer,offset){
+   function record(buffer,offset,piece){
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);
-    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,false,8,vo-v0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,piece?.v||vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,piece?.f||ibo);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,false,8,piece?0:primary.vo.get(vo)||0);
     if(normals!==undefined){
-     gl.bindBuffer(gl.ARRAY_BUFFER,normalBuffer);gl.enableVertexAttribArray(4);
-     gl.vertexAttribPointer(4,3,gl.BYTE,true,4,normals);
+     gl.bindBuffer(gl.ARRAY_BUFFER,piece?.profile||normalBuffer);gl.enableVertexAttribArray(4);
+     gl.vertexAttribPointer(4,3,gl.BYTE,true,4,piece?0:normals);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     for(let j=1;j<4;j++){
@@ -133,7 +136,18 @@ class CityRenderer{
     gl.bindVertexArray(null);return vao;
    }
    const stage=record(dyn,base*4);
-   this.draws.push({mn,delta,io:io-i0,type,ni,low,mid,high,near,far,cat,quick,reach,metric,mat,stage,base,number:this.draws.length});
+   const sections=nv<65536||[382,517].includes(this.draws.length)?partition(blob,this.meta.draw[this.draws.length]):null;
+   const source=this.meta.draw[this.draws.length],offset=base*4;
+   // Keep shared street geometry hot. Page large district meshes back into
+   // GPU memory from the survey buffer only when a real pass needs them.
+   const load=nv<65536?null:()=>{
+    gl.bindVertexArray(null);
+    const parts=compactMesh(gl,blob,source,normals===undefined?undefined:rocksAt+normals);
+    for(const part of parts)part.vao=record(dyn,offset,part);
+    return parts;
+   };
+   const pieces=load&&cat===10&&high<150000?load():null;
+   this.draws.push({load:pieces?null:load,pieces,sections,mn,delta,io:primary.io.get(io)||0,type,ni,low,mid,high,near,far,cat,quick,reach,metric,mat,stage,base,number:this.draws.length});
    // Keep a separate compact set of instance offsets for the small
    // groups close enough to read while moving through the streets.
    const house=cat===1&&near===193;
@@ -143,7 +157,7 @@ class CityRenderer{
    const ship=number>=518&&number<=526;
    if(dock||ship||landscape||house||cat===4||cat===13||cat===10&&high<150000){
     const row=this.draws[this.draws.length-1];
-    this.foreground.push({...row,base:packed,stage:record(dyn,packed*4),
+    this.foreground.push({...row,load:null,pieces:dock?null:pieces?.map(part=>({...part,vao:record(dyn,packed*4,part)})),base:packed,stage:record(dyn,packed*4),
      dock,ship,cutoff:dock?360:ship?456:cat===4?51:cat===13?44:house?47:35});
     packed+=ni*12;
    }
@@ -168,15 +182,21 @@ class CityRenderer{
   this.shortSlab=this.slab.subarray(0,packed);
   this.blocks=[];
   if(this.meta.sprint){
-   const v=gl.createBuffer(),f=gl.createBuffer();
-   gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,this.components.subarray(start,split),gl.STATIC_DRAW);
-   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,f);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,this.components.subarray(split,end),gl.STATIC_DRAW);
+   const preview=packSmall(gl,blob,this.meta.sprint,true);
+   const {vbo:v,ibo:f}=preview;
    for(const [vo,nv,io,count,mn,span,limit] of this.meta.sprint){
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,f);
-    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,false,8,vo-start);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,false,8,preview.vo.get(vo)||0);
+    gl.bindVertexArray(null);
+    const pieces=compactMesh(gl,blob,[vo,nv,io,0,1,0,0,count]);
+    if(pieces)for(const part of pieces){
+     part.vao=gl.createVertexArray();gl.bindVertexArray(part.vao);
+     gl.bindBuffer(gl.ARRAY_BUFFER,part.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,part.f);
+     gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,false,8,0);
+    }
     const c=add(mn,mul(span,.5)),radius=len(span)*.5;
-    this.blocks.push({vao,count,mn,span,c,radius,limit,offset:io-split,type:nv>=65536?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT});
+    this.blocks.push({pieces,vao,count,mn,span,c,radius,limit,offset:preview.io.get(io)||0,type:nv>=65536?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT});
    }
    gl.bindVertexArray(null);
   }
@@ -220,7 +240,7 @@ class CityRenderer{
  }
  destroy(t){if(!t)return;const g=this.gl;g.deleteFramebuffer(t.f);g.deleteTexture(t.depth);if(t.rgb)g.deleteTexture(t.rgb)}
  fit(boost){
-  const size=uploadCanvas(this.canvas,boost?5.91e6:1.06e6,boost?2.:1.);
+  const size=canvasSize(this.canvas,boost?5.91e6:1.06e6,boost?2.:1.);
   const {w,h}=size;
   const bank=boost?'largeTarget':'smallTarget';
   if(!this[bank]||this[bank].w!=w||this[bank].h!=h){
@@ -241,7 +261,9 @@ class CityRenderer{
   return Math.max(0,(T[k]*(1-a)+a*T[k+1])*(1-b)+(T[k+n]*(1-a)+a*T[k+n+1])*b-36);
  }
  setCam(cam){this.cam=cam;this.detailKey=null}
- changeSun(k,az=0,lift=0){this.key=k;this.sunOffset=az;this.lift=lift;this.detailKey=null;this.shadowKey=null}
+ changeSun(k,az=0,lift=0){
+  if(this.key===k&&this.sunOffset===az&&this.lift===lift)return;
+  this.key=k;this.sunOffset=az;this.lift=lift;this.lastLighting=null;this.detailKey=null;this.shadowKey=null;this.draftKey=null}
  bind(t){
   const g=this.gl;g.bindFramebuffer(g.FRAMEBUFFER,t.f);g.viewport(0,0,t.w,t.h);
   g.clearColor(0.,0.,0.,0.);g.clearDepth(1);
@@ -250,7 +272,11 @@ class CityRenderer{
  }
  select(view,lowQuality,shadow,center,sun){
   this.quick=lowQuality;
+  this.planes=shadow?null:cameraPlanes(view);
   const {Fwd:F,Right:R,Up:U,Eye:E,Fr,Shift}=view,t=this.slab;
+  // The original distance thresholds are a floor. Magnifying a landmark
+  // now brings in finer layers as its projected pixel footprint grows.
+  const zoom=shadow||lowQuality?1:clamp(.19/Fr[1],1,2.5);
   const limit0=Math.sqrt(Fr[0]*Fr[0]+1),limit1=Math.sqrt(Fr[1]*Fr[1]+1);
   for(const item of this.draws){
    const {ni,metric,base,mat,near,far,cat}=item;
@@ -301,9 +327,10 @@ class CityRenderer{
      dist=Math.max(0,Math.sqrt(x*x+y*y+z*z)-r);
      if(dist>visibility||r<dist*(lowQuality?.00238:.00067))continue;
     }
+
     let stage=1;
-    if(!lowQuality&&dist<near){stage=3;a2++;a1++}
-    else if(dist<(lowQuality?near*.59:far)){stage=2;a1++}
+    if(!lowQuality&&dist<near*zoom){stage=3;a2++;a1++}
+    else if(dist<(lowQuality?near*.59:far*zoom)){stage=2;a1++}
     categories[i]=stage;a0++;
    }
    item.a0=a0;item.a1=a1;item.a2=a2;
@@ -323,7 +350,7 @@ class CityRenderer{
  closeStreet(view){
   const {Fwd:F,Right:R,Up:U,Eye:E,Fr,Shift}=view,t=this.shortSlab;
   const fx=Math.sqrt(1+Fr[0]*Fr[0]),fy=Math.sqrt(1+Fr[1]*Fr[1])+Math.abs(Shift);
-  this.quick=false;
+  this.quick=false;this.planes=cameraPlanes(view);
   for(const item of this.foreground){
    const {ni,metric,base,mat,cat,cutoff}=item;
    if(item.dock){
@@ -351,6 +378,7 @@ class CityRenderer{
     const p=x*F[0]+y*F[1]+z*F[2];
     if(p< -r||Math.abs(x*R[0]+y*R[1]+z*R[2])>p*Fr[0]+r*fx||
        Math.abs(x*U[0]+y*U[1]+z*U[2]-p*Fr[1]*Shift)>p*Fr[1]+r*fy)continue;
+    if(this.occlusion&&this.occlusion.hidden(metric[j],metric[j+1],metric[j+2],r,r,r))continue;
     const distance=Math.sqrt(d2)-r;
     const level=item.ship?(distance<317?3:2):cat===13?3:cat===1?(distance<21?3:2):cat===10?(distance<8?3:2):distance<9?3:distance<21?2:1;
     levels[i]=level;a0++;if(level>1)a1++;if(level>2)a2++;
@@ -370,17 +398,32 @@ class CityRenderer{
  drawTiles(shader,view,walking){
   const g=this.gl,{Fwd:F,Right:R,Up:U,Eye:E,Fr,Shift}=view;
   const kx=Math.sqrt(1+Fr[0]*Fr[0]),ky=Math.sqrt(1+Fr[1]*Fr[1])+.41*Math.abs(Shift);
-  let n=0,total=0;
+  let n=0,total=0;const planes=cameraPlanes(view);
   for(const t of this.blocks){
    const r=t.radius,d=sub(t.c,E),p=dot(d,F);
    // The 261 m blocks contain the old reduced crowds for aerial views.
    if(walking&&t.limit===261||t.limit&&p>t.limit+r)continue;
    if(p< -r||Math.abs(dot(d,R))>p*Fr[0]+r*kx||Math.abs(dot(d,U)-p*Fr[1]*Shift)>p*Fr[1]+r*ky)continue;
+   if(outside(planes,...t.c,t.span[0]*.5,t.span[1]*.5,t.span[2]*.5))continue;
    shader.set('MinP',t.mn);shader.set('Span',t.span);
-   g.bindVertexArray(t.vao);g.drawElements(g.TRIANGLES,t.count,t.type,t.offset);
+   if(t.pieces){
+    for(const p of t.pieces){g.bindVertexArray(p.vao);g.drawElements(g.TRIANGLES,p.end-p.first,g.UNSIGNED_SHORT,0)}
+   }else{g.bindVertexArray(t.vao);g.drawElements(g.TRIANGLES,t.count,t.type,t.offset)}
    n+=t.count;total++;
   }
   g.bindVertexArray(null);this.visibleCells=total;return n/3;
+ }
+ trim(now=performance.now()){
+  const gl=this.gl;
+  this.resident=this.resident.filter(item=>{
+   if(now-item.used<20000)return true;
+   for(const p of item.pieces){
+    gl.deleteVertexArray(p.vao);gl.deleteBuffer(p.v);gl.deleteBuffer(p.f);
+    if(p.profile)gl.deleteBuffer(p.profile);
+   }
+   item.pieces=null;
+   return false;
+  });
  }
  drawList(shader,list=this.draws){
   const gl=this.gl;
@@ -390,12 +433,20 @@ class CityRenderer{
    if(!a0)continue;
    shader.set('MinP',mn);shader.set('Span',delta);
 
+   if(item.load){
+    if(!item.pieces){item.pieces=item.load();this.resident.push(item)}
+    item.used=performance.now();
+   }
+   if(item.pieces){n+=drawCompact(gl,item,this.quick);continue}
    gl.bindVertexArray(stage);
    if(this.quick){
     if(item.quick)gl.drawElementsInstanced(gl.TRIANGLES,item.quick,type,io,a0);
     n+=item.quick*a0;continue;
    }
    const step=type===gl.UNSIGNED_INT?4:2;
+   if(item.sections&&this.planes&&(!this.draft||item.dock)){
+    n+=item.dock&&this.occlusion?drawPier(this,item,this.occlusion):drawSections(gl,item,this.planes,step,this.occlusion);continue;
+   }
    if(low)gl.drawElementsInstanced(gl.TRIANGLES,low,type,io,a0);
    if(a1&&mid>low)gl.drawElementsInstanced(gl.TRIANGLES,mid-low,type,io+low*step,a1);
    if(a2&&high>mid)gl.drawElementsInstanced(gl.TRIANGLES,high-mid,type,io+mid*step,a2);
@@ -424,13 +475,19 @@ class CityRenderer{
   s.tex('Elevations',11,this.roof.depth);s.tex('LightPoints',12,this.points);s.tex('LightCells',13,this.cells);
  }
  draw(draft=false){
+  // Synchronous path for still exports, focus tools and direct rendering.
+  const job=this.render(draft);
+  while(!job.next().done){}
+ }
+ *render(draft=false){
+
   if(!this.ready||!this.cam||this.gl.isContextLost())return;
   const {w,h}=this.fit(!draft),cam=this.cam,aspect=w/h;
   const a=basis(cam.yaw,cam.pitch);
   const eye=sub(cam.focus,mul(a.f,cam.range));
   const tan=Math.tan(cam.fov*rad*.5),shift=(cam.shift||0)*2*aspect;
   const view={Fwd:a.f,Up:a.u,Right:a.r,Eye:eye,Fr:[tan*aspect,tan],Shift:shift,Planes:[Math.max(.073,Math.min(1.55,cam.range*.00141,Math.max(.088,(eye[2]-this.height(eye[0],eye[1]))*.026))),31000.]};
-  this.view=view;this.draft=!!draft;
+  this.draft=!!draft;
   const lighting=rig(this.key,this.sunOffset,this.lift);
   const wide=[-740,487,45,1535],step=cam.range<105?7.:35.;
   if(!this.ambientBuilt){
@@ -451,11 +508,15 @@ class CityRenderer{
   const detail=cam.range<2421.;
   lighting.Wide=wide;lighting.Close=c;lighting.Middle=section;
   const cache=[this.key,this.sunOffset,this.lift].join('/');
-  if(this.shadowKey!==cache){this.shadow(view,lighting,wide,this.wide,draft);this.shadowKey=draft?null:cache}
+  if(this.shadowKey!==cache&&(!draft||this.draftKey!==cache)){
+   this.shadow(view,lighting,wide,this.wide,draft);
+   this.draftKey=cache;this.shadowKey=draft?null:cache;
+   if(!draft)yield;
+  }
   const district=cache+'/'+section.join('/');
-  if(!draft&&detail&&district!==this.districtKey){this.shadow(view,lighting,section,this.intermediate);this.districtKey=district}
+  if(!draft&&detail&&district!==this.districtKey){this.shadow(view,lighting,section,this.intermediate);this.districtKey=district;this.keepMiddle=section;yield}
   const local=cache+'/'+c.join('/');
-  if(!draft&&detail&&local!==this.detailKey){this.shadow(view,lighting,c,this.close);this.detailKey=local}
+  if(!draft&&detail&&local!==this.detailKey){this.shadow(view,lighting,c,this.close);this.detailKey=local;this.keepClose=c;yield}
   if(!draft&&detail){this.lastLighting=cache;this.keepClose=c;this.keepMiddle=section}
   const rush=draft&&this.blocks.length>0;
   const gl=this.gl,s=rush?this.preview:draft?this.moving:this.main;
@@ -463,7 +524,7 @@ class CityRenderer{
   const poolDistance=len(sub(eye,[-102.5914,13.9624,65.910]));
   const pool=!draft&&eye[2]>65.915&&poolDistance<75.&&dot(a.f,sub([-102.5914,13.9624,65.91],eye))>-6.2;
   const reflections=pool||eye[2]>0&&a.f[2]<tan*1.37&&eye[2]<1690;
-  if(reflections&&!draft){
+  const reflect=()=>{
    const reversed={...view,Eye:flip(view.Eye),Fwd:flip(view.Fwd),Right:flip(view.Right),Up:flip(view.Up)};
    if(pool)reversed.Eye[2]+=2*65.91;
    this.bind(this.mirror);this.setupCommon(s,reversed,lighting,2);
@@ -472,6 +533,7 @@ class CityRenderer{
    if(pool)this.quick=false;
    this.drawList(s);this.mirrorClip=false;
   }
+  if(pool)reflect();
   this.bind(this.drawn);this.setupCommon(s,view,lighting,draft?1:0);
   if(pool){
    s.tex('Lapping',6,this.mirror.rgb);s.set('LocalWater',1);s.set('ImageStep',[1/w,1/h]);
@@ -494,18 +556,32 @@ class CityRenderer{
    };
    prepare(s);this.tris=this.drawTiles(s,view,walking);
    if(walking){
+    if(eye[1]<176&&eye[2]<86&&eye[0]>-1830)this.occlusion=readDepthGrid(this,view);
     const near=this.moving;
     this.setupCommon(near,view,lighting,1);prepare(near);
     this.closeStreet(view);
     gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-.55,-1.7);
     this.tris+=this.drawList(near,this.foreground);
-    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.disable(gl.POLYGON_OFFSET_FILL);this.occlusion=null;
    }
   }
-  else{this.select(view,draft,false);this.tris=this.drawList(s)}
+  else{
+   this.select(view,draft,false);this.tris=this.drawList(s);
+   this.occlusion=null;
+  }
+  let seaMirror=reflections&&!draft&&!pool;
+  if(seaMirror){
+   yield;
+   if(ground<100&&eye[2]<170)seaMirror=readDepthGrid(this,view).sea;
+   if(seaMirror)reflect();
+  }
+  if(!draft)this.trim();
+  this.view=view;
+  if(this.canvas.width!==w)this.canvas.width=w;
+  if(this.canvas.height!==h)this.canvas.height=h;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
   gl.disable(gl.DEPTH_TEST);
-  const post=this.post;this.setupCommon(post,view,lighting,draft?2:0);post.set('SeaMirror',reflections&&!draft&&!pool?1:0);
+  const post=this.post;this.setupCommon(post,view,lighting,draft?2:0);post.set('SeaMirror',seaMirror?1:0);
   post.set('Pixel',[1/w,1/h]);
   post.tex('SceneBuffer',6,this.drawn.rgb);post.tex('Depth',7,this.drawn.depth);
   post.tex('Reflected',8,this.mirror.rgb);post.tex('RefDepth',9,this.mirror.depth);
