@@ -62,7 +62,7 @@ function prepareCamera(){
   $('lensFocal').textContent=shot.lens.toFixed(1)+' mm';
   $('lensLevel').textContent=shot.axes[3][2].toFixed(1)+' m';
   $('lensSky').textContent=scene;
-  $('lensHint').textContent=live&&(S.lift||S.angle)?'The camera preserves your framing. Custom sun angles stay in this viewer.':
+  $('lensHint').textContent=live&&(S.lift||S.angle||edition.hour!==null||edition.weather!=='clear')?'The camera preserves your framing. Custom lighting and weather stay in this viewer.':
    gallery&&lightWipe.active?'Both lighting studies use this camera. The preview shows '+headings[light].toLowerCase()+'.':
    'The file contains one perspective camera. The lighting comes from the Blender scene you choose.';
   cameraFile={data:usdCamera(shot,record.title,light),filename:shotId(record.title,light)+'.usda'};

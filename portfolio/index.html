@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King’s Landing in 3D — Margulan Baizhakyp</title>
+<meta name="description" content="Fly over the three hills, walk the streets and watch a 30-second Blender film. A personal reconstruction of King’s Landing by Margulan Baizhakyp.">
+<meta name="theme-color" content="#101719">
+<link rel="canonical" href="https://mbaizhakyp.github.io/kings-landing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="King’s Landing | An interactive city atlas">
+<meta property="og:description" content="Explore 8,442 homes, three hills and a harbor at dusk in a hand-directed procedural city.">
+<meta property="og:url" content="https://mbaizhakyp.github.io/kings-landing/">
+<meta property="og:image" content="https://mbaizhakyp.github.io/kings-landing/art/cover.jpg">
+<meta property="og:image:alt" content="The Red Keep above Blackwater Bay at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="crown.svg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/cormorantgaramond.woff2" crossorigin>
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="main.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"King’s Landing in 3D","creator":{"@type":"Person","name":"Margulan Baizhakyp","url":"https://github.com/mbaizhakyp"},"url":"https://mbaizhakyp.github.io/kings-landing/","image":"https://mbaizhakyp.github.io/kings-landing/art/cover.jpg","video":{"@type":"VideoObject","name":"A walk from Blackwater Bay","thumbnailUrl":"https://mbaizhakyp.github.io/kings-landing/art/cover.jpg","duration":"PT30S","contentUrl":"https://mbaizhakyp.github.io/kings-landing/film.mp4"}}</script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4v16l13-8Z"/></symbol>
+</defs></svg>
+<a class="skip" href="#guide">Skip to city guide</a>
+<main>
+<section class="hero" id="top" aria-label="City views">
+<div class="back"><img id="plate" src="art/dusk.webp" alt="The Red Keep above Blackwater Bay at sunset" fetchpriority="high">
+<video id="loop" muted playsinline preload="none" aria-hidden="true"></video></div>
+<header>
+<a class="brand" href="#top"><img src="crown.svg" width="52" height="52" alt="">Margulan Baizhakyp</a>
+<nav id="nav"><a href="#guide">City guide</a><a href="#build">Behind the build</a><a href="#about">About</a></nav>
+<a class="source" href="https://github.com/mbaizhakyp/kings-landing">GitHub <svg><use href="#external"/></svg></a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+<div class="opening">
+<div class="small rule">An interactive 3D atlas</div>
+<h1>King’s<br>Landing</h1>
+<p>Follow the streets from Blackwater Bay to the towers of the Red Keep.</p>
+<div class="actions"><a class="gold" href="atlas.html?mode=model">Explore the city <svg><use href="#arrow"/></svg></a>
+<button id="watch"><span class="circle"><svg><use href="#play"/></svg></span> Watch film <span class="stamp">00:30</span></button></div>
+</div>
+<div class="base">
+<div class="rotate"><button class="circle" id="prev" aria-label="Previous scene"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><button class="circle" id="next" aria-label="Next scene"><svg><use href="#arrow"/></svg></button>
+<span class="small" id="count">01 / 04</span><span id="sceneName" aria-live="polite">Blackwater Bay</span></div>
+<a class="down small" href="#guide">Scroll <svg><use href="#arrow"/></svg></a>
+<button class="circle" id="motion" aria-label="Pause background film" hidden>Ⅱ</button>
+<button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 10v4m5-8v12M12 2v20m5-15v10m5-7v4"/></svg><span>Sound off</span></button>
+</div>
+</section>
+<section class="wrap" id="guide">
+<div class="small rule">01 &nbsp; City guide</div>
+<div class="split"><h2>Across the<br>three hills</h2><p>The Red Keep guards the harbor. A dome and seven bells mark the western skyline. Behind them, a ruined amphitheater crowns the third hill. Use these landmarks to find your way.</p></div>
+<div class="grid">
+<article><a href="atlas.html?mode=model&amp;view=Aegon"><img src="art/Raven.webp" loading="lazy" alt="Towers of the Red Keep in early light"><small>Aegon’s High Hill</small><h3>The Red Keep ↗</h3></a><p>The first settlement grew around a timber fort. Its stone successor overlooks the narrow entrance to the bay.</p><a class="link" href="atlas.html?mode=tour&amp;view=Court">Visit the garden in 360°</a></article>
+<article><a href="atlas.html?mode=model&amp;view=Bells"><img loading="lazy" src="art/Bells.webp" alt="Great Sept and its seven bell towers"><small>Visenya’s Hill</small><h3>The Great Sept ↗</h3></a><p>Built long after the founding of the city, the Sept stands intact in this interpretation. Try counting the steps up from the square.</p><a class="link" href="atlas.html?mode=tour&amp;view=Steps">Climb the steps in 360°</a></article>
+<article><a href="atlas.html?mode=model&amp;view=Dragonpit"><img loading="lazy" src="art/Rhaenys.webp" alt="The broken ring of the Dragonpit"><small>Rhaenys’s Hill</small><h3>The Dragonpit ↗</h3></a><p>Once a home for royal dragons, the enclosure now sits open to the sky. Look through the fallen arches toward the harbor.</p><a class="link" href="atlas.html?mode=tour&amp;view=Ruin">Enter the ruins in 360°</a></article>
+</div>
+<div class="paths"><a href="atlas.html?mode=model&amp;flight=1">Fly over the city ↗</a><a href="atlas.html?mode=model&amp;studio=sky&amp;time=21">Explore after dark ↗</a><a href="atlas.html?map=1">Open the map ↗</a><a href="atlas.html">Browse the gallery ↗</a></div>
+</section>
+<section class="wrap" id="build">
+<div class="small rule">02 &nbsp; Behind the build</div>
+<div class="split"><h2>From mesh<br>to sunlight</h2><p>Drag across the bay to see the same camera in two stages of the browser renderer. Choose a layer to inspect the silhouettes, surface colors or triangle edges.</p></div>
+<div id="options" role="group" aria-label="Compare with final lighting">
+<button data-layer="wire" aria-pressed="true">Wireframe</button><button data-layer="clay" aria-pressed="false">Clay</button><button data-layer="material" aria-pressed="false">Materials</button><a class="link" id="inspect" href="atlas.html?mode=model&amp;studio=layers&amp;layer=wire">Inspect in 3D ↗</a></div>
+<div class="compare">
+<img loading="lazy" alt="The fully lit waterfront" src="art/lit.webp"><img loading="lazy" id="layer" alt="Wireframe of the same waterfront" src="art/wire.webp">
+<span id="divider"></span><span class="tag">Final light</span><input type="range" id="reveal" min="0" max="100" value="43" aria-label="Proportion showing the selected layer">
+</div>
+<div class="stats"><div>8,442<small>Homes</small></div><div>96<small>House designs</small></div><div>59<small>3D viewpoints</small></div><div>720<small>Film frames</small></div></div>
+<div class="grid notes">
+<article><small>01 / Blender</small><h3>A city in meters</h3><p>The streets follow the hills. Python places houses along their edges and varies the rooflines. Doorways, stairs and the deck of a ship give the camera a human scale.</p></article>
+<article><small>02 / WebGL 2</small><h3>Drawing less</h3><p>While you move, the renderer skips hidden geometry and reuses shadow maps. The full lighting pass returns when you stop. With the harbor animation off, the quiet city can stop drawing.</p><a class="link" href="https://github.com/mbaizhakyp/kings-landing/blob/main/docs/performance.md">Read the benchmarks ↗</a></article>
+<article><small>03 / Cycles</small><h3>Six moving cameras</h3><p>For the film, six paths carry you from the fleet to the bells. Each frame has a depth pass for the final grade. The cuts follow an original score at 96 beats per minute.</p><a class="link" href="#film">Play the short film ↗</a></article>
+</div>
+<details><summary>Architecture in the real world</summary>
+<p>Compare the stairs in Girona and the oval arena at Itálica with the shapes in the model. These are visual references. Street layouts and dimensions are inferred.</p>
+<div class="pairs">
+<figure><img loading="lazy" src="reference/Girona_031.JPG" alt="Stairway to Girona Cathedral"><figcaption>Girona Cathedral · <a href="https://commons.wikimedia.org/wiki/File:Girona_031.JPG">Georges Jansoone (JoJan)</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></figcaption></figure>
+<figure><img loading="lazy" src="art/steps.jpg" alt="Modeled stairway"><figcaption>The Great Sept · Blender film</figcaption></figure>
+<figure><img loading="lazy" src="reference/Italica_anfiteatro_01.jpg" alt="Amphitheater at Itálica"><figcaption>Itálica · <a href="https://commons.wikimedia.org/wiki/File:Italica_anfiteatro_01.jpg">José María González-Serna</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption></figure>
+<figure><img loading="lazy" src="art/Rhaenys.webp" alt="Reconstructed arena"><figcaption>The Dragonpit · Blender still</figcaption></figure>
+</div></details>
+</section>
+<section class="wrap" id="about">
+<div class="small rule">03 &nbsp; About the project</div>
+<div class="split"><h2>Margulan<br>Baizhakyp</h2><div><p>I wanted to know what lies between the familiar views of King’s Landing. Could you leave the docks, cross a market and still recognize the skyline from a narrow alley?</p>
+<p>I directed this personal project with AI assistance from Codex for the procedural model, renderer, film pipeline, website and tests. The city is an unofficial interpretation of the world of <i>Game of Thrones</i>. Unseen streets and interiors required invention.</p>
+<a class="link" href="https://github.com/mbaizhakyp/kings-landing">Explore the code on GitHub ↗</a></div></div>
+</section>
+</main>
+<footer><img src="crown.svg" alt="" width="42" height="42"><a href="https://github.com/mbaizhakyp/kings-landing/blob/main/NOTICES.md">Credits &amp; licenses</a><span>Local performance stats only · No tracking</span><a href="#top">Back to top ↑</a></footer>
+<dialog id="screen" aria-labelledby="filmTitle"><div class="bar"><h3 id="filmTitle">A walk from Blackwater Bay</h3><button id="closeFilm" aria-label="Close film">×</button></div>
+<video controls playsinline preload="none" id="movie" src="film.mp4" poster="art/dusk.webp"><track kind="captions" srclang="en" label="English" src="film.vtt"></video>
+<div class="bar"><span>30 seconds · 24 fps</span><a class="link" href="https://github.com/mbaizhakyp/kings-landing/releases/download/v1.0.0/Kings-Landing-Walkthrough.mp4">Download master ↗</a></div></dialog>
+</body></html>

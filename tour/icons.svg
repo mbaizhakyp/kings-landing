@@ -1,5 +1,6 @@
 <svg aria-hidden="true" height="0" width="0" xmlns="http://www.w3.org/2000/svg" style="position:absolute">
 <defs>
+<symbol id="compassRose" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16.8 7.2-3 6.6-6.6 3 3-6.6zM12 1v4m0 14v4M1 12h4m14 0h4m-8.8-1.8 3.6 3.6"/></symbol>
 <symbol id="crest" viewBox="0 0 56 56">
  <g stroke-width="1.45" stroke-linejoin="miter">
  <path d="M4 39H52M7 35h42M9 35l-2-16 10 8 3-13 8 11 8-11 3 13 10-8-2 16"/>

@@ -7,7 +7,7 @@ import sys
 import zlib
 
 site = Path(sys.argv[1])
-html = (site/'index.html').read_text(encoding='utf8')
+html = (site/('atlas.html' if (site/'atlas.html').exists() else 'index.html')).read_text(encoding='utf8')
 manifest = json.loads(Path('tour/media.json').read_text())
 links = dict(re.findall(r'<script id="bin-([^"]+)" type="application/octet-stream" data-url="([^"]+)">', html))
 assert set(links) == set(manifest) - {'mesh'}
@@ -29,3 +29,14 @@ for _, name, spans, size in chunks:
     assert offset == len(part)
 assert result == raw
 print(f"All {len(links)} assets matched. {len(chunks)} chunks restored {len(raw)} geometry bytes exactly.")
+
+if (site/'atlas.html').exists():
+    landing = (site/'index.html').read_text()
+    script = (site/'site.js').read_text()
+    assert '@@' not in landing + script
+    for path in re.findall(r'(?:src|href)="([^"#?]+)', landing):
+        if not path.startswith(('https://','http://')):
+            assert (site/path).is_file(), path
+    for path in ['art/cover.jpg','art/clay.webp','art/material.webp','harbor.mp4','sound/quay.m4a','sound/wind.m4a','sound/street.m4a','sound/garden.m4a']:
+        assert (site/path).stat().st_size > 1000, path
+    print('Portfolio assets and links passed.')

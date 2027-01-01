@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#111616">
+<link rel="icon" href="data:,">
 <title>King’s Landing · An atlas of the capital</title>
 <style>@@CSS@@</style></head>
 <body data-mode="gallery">
@@ -40,10 +41,12 @@
     <button class="tool" id="sizeBtn" data-icon="big" title="Full screen · F" aria-label="Full screen"></button>
    </div>
   </header>
+  @@STUDIO@@
   <aside id="context" aria-label="View controls">
    <button class="contextBtn galleryOnly" data-icon="lighting" id="compareBtn" aria-pressed="false" title="Compare light · C" hidden><span>Compare light</span></button>
    <button class="contextBtn galleryOnly" data-icon="fit" id="fitBtn" aria-pressed="false" title="Show the full frame"><span>Full frame</span></button>
    <button class="contextBtn tourOnly" data-icon="pin" id="targetBtn" aria-pressed="true" title="Show destinations · P"><span>Destinations</span></button>
+   <button class="contextBtn modelOnly" data-icon="compassRose" id="studioBtn" aria-label="City studio" aria-expanded="false" aria-controls="studio" title="Flight, time, weather, layers and cameras · J"><span>Studio</span></button>
    <button class="contextBtn modelOnly" data-icon="sun" id="lightBtn" title="Lighting · L" aria-expanded="false"><span id="lightLabel">Light</span></button>
    <button class="contextBtn modelOnly" data-icon="orbit" id="travelBtn" title="Switch between orbit and look around · V" aria-pressed="false"><span id="travelLabel">Orbit</span></button>
    <button class="contextBtn modelOnly" data-icon="footprints" id="walkBtn" aria-label="Walk" title="Walk at eye level · G" aria-controls="walkBox" aria-pressed="false" aria-expanded="false"><span>Walk</span></button>
@@ -136,6 +139,7 @@
 </dialog>
 <dialog id="guide" aria-labelledby="guideHead">
  <div class="row"><div><small>Field notes</small><h2 id="guideHead">King’s Landing</h2></div><button id="guideClose" class="tool" data-icon="close" title="Close guide" aria-label="Close guide"></button></div>
+ <p><strong>City studio</strong> · In 3D, press J to take flight, change the time, explore construction layers or compose a shot. The performance monitor stays local to this tab.</p>
  <p>Explore the intact capital before the fall of the Great Sept. The stills and panoramas were rendered from one Blender model. The live 3D view uses a lighter version of that geometry.</p>
  <div class="helpRow"><svg><use href="#camera"/></svg><div><h3>Gallery</h3><p>Scroll or pinch to zoom. Drag to pan. Double-click a detail to enlarge it. Choose Compare light or press C on paired views to move between daylight and blue hour. Full frame shows the entire composition.</p></div></div>
  <div class="helpRow"><svg><use href="#pano"/></svg><div><h3>360° tour</h3><p>Drag to look around. Select a marker to visit another location. The chart on the quarterdeck opens the map.</p></div></div>

@@ -236,8 +236,14 @@ function modelCamera(name){
  const slot=MODEL.cams[name];
  const aspect=clamp(innerWidth/innerHeight,1.14,2.61);
  const r=lengths[name]||400;
- return {focus:add(slot.eye,mul(slot.aim,r)),range:r,yaw:Math.atan2(slot.aim[0],slot.aim[1])*deg,pitch:Math.asin(clamp(slot.aim[2],-1,1))*deg,
+ const cam={focus:add(slot.eye,mul(slot.aim,r)),range:r,yaw:Math.atan2(slot.aim[0],slot.aim[1])*deg,pitch:Math.asin(clamp(slot.aim[2],-1,1))*deg,
   fov:clamp(2*Math.atan(18/slot.lens/aspect)*deg,12,89),shift:slot.shift};
+ // Preserve the eye point but center the headland in narrow portrait crops.
+ if(name==='Blackwater'&&innerWidth<innerHeight){
+  cam.yaw+=8.9*clamp((1-innerWidth/innerHeight)/.5,0,1);
+  cam.focus=add(slot.eye,mul(basis(cam.yaw,cam.pitch).f,r));
+ }
+ return cam;
 }
 function startModel(row){
  S.cam=S.drop?droppedCam():modelCamera(row.cam);S.free=false;
@@ -276,7 +282,7 @@ function focusHere(x,y){
  c.shift=0;S.look=false;
  protectEye();syncHeader();askDraw(false);
 }
-let request=0,inFlight=null,settle=0,wants=null,studioIdle=0,refinement=null;
+let request=0,inFlight=null,settle=0,wants=null,refinement=null;
 function cancelRefinement(){
  clearTimeout(settle);refinement=null;wants=null;
  if(request)cancelAnimationFrame(request);
@@ -313,6 +319,8 @@ function sendDraw(){
   }
   inFlight=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();
   if(refinement){request=requestAnimationFrame(sendDraw);return}
+  if(edition.stats)recordFrame();
+  if(!$('studio').hidden)updateLens();
   labelDegrees(S.cam.yaw);paintMeasure();showMarker();
  }catch(e){cancelRefinement();reportIssue(e)}
 }
@@ -371,7 +379,7 @@ function paintMeasure(){
  read.style.left=clamp((x0+x1)*.5,pad,innerWidth-pad)+'px';read.style.top=clamp((y0+y1)*.5-34,36,innerHeight-36)+'px';
 }
 async function selectView(mode,position,drop=null){
- stopPreview();cancelRefinement();stopWalking();S.drop=drop;
+ modeExit(mode);stopPreview();cancelRefinement();stopWalking();S.drop=drop;
  if(mode!=='model'&&city?.ready)city.trim(Infinity);S.inspection=false;S.selected=null;S.surveyNo=(S.surveyNo||0)+1;
  $('inspectCard').hidden=$('inspectMark').hidden=true;
  const i=++S.sequence;clearComparison();
@@ -390,6 +398,6 @@ async function selectView(mode,position,drop=null){
   $('plate').hidden=mode!=='gallery';$('sphere').hidden=mode!=='tour';$('scene').hidden=mode!=='model';
   if(mode==='tour')drawSphere();
   if(mode==='model'){city.draw(true);refineAfter(75);labelDegrees(S.cam.yaw)}
-  busy('');
+  busy('');modeEntered();
  }catch(e){if(i===S.sequence){stopPreview();reportIssue(e)}}
 }

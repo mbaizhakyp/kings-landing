@@ -1,0 +1,68 @@
+<section id="studio" aria-labelledby="studioTitle" class="panel modelOnly" hidden>
+ <div class="row studioHead"><div><small>King’s Landing</small><h2 id="studioTitle">City studio</h2></div><button class="tool" data-icon="close" id="studioClose" aria-label="Close studio"></button></div>
+ <div id="studioTabs" role="group" aria-label="Studio tools">
+  <button data-tab="flight" aria-pressed="true">Flight</button><button data-tab="sky" aria-pressed="false">World</button>
+  <button data-tab="layers" aria-pressed="false">Layers</button><button data-tab="director" aria-pressed="false">Camera</button>
+ </div>
+ <div id="flightPage" class="studioPage">
+  <h3>Dragon’s-eye view</h3>
+  <p>Glide from the fleet to the Red Keep, cross the three hills and return to the bay.</p>
+  <button id="launchFlight" class="accent" data-icon="compassRose">Fly over the city</button>
+  <div class="studioRow"><label for="flightSpeed">Cruising speed</label><select id="flightSpeed"><option value="0.5">½ speed</option><option selected value="1">Normal</option><option value="2">Double</option></select></div>
+  <button id="freeFly" class="subButton">Take the controls</button>
+  <p>Drag to steer. Use W A S D to fly, E to climb and Q to descend. Hold Shift to accelerate. On touchscreens, use the flight pad.</p>
+ </div>
+ <div id="skyPage" class="studioPage" hidden>
+  <div class="studioRow"><label for="clock">Time of day</label><output id="clockDisplay" for="clock">Afternoon</output></div>
+  <input id="clock" type="range" min="0" max="1439" step="1" value="900">
+  <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <button class="subButton" id="dayCycle" aria-pressed="false">Play a full day</button>
+  <h3>Atmosphere</h3>
+  <div class="choice" id="skies"><button data-weather="clear" aria-pressed="true">Clear</button><button data-weather="mist" aria-pressed="false">Mist</button><button data-weather="rain" aria-pressed="false">Rain</button></div>
+  <label class="checkRow"><input type="checkbox" id="living">Animate the harbor</label>
+  <p>Water, ships, gulls and cloth move when the camera rests. Uses additional GPU power.</p>
+  <label class="checkRow"><input type="checkbox" id="listen">City ambience</label>
+  <label class="studioRow" id="volumeRow" hidden>Volume<input type="range" min="0" max="100" value="50" id="volume"></label>
+  <button id="worldReset" class="subButton">Restore original light</button>
+ </div>
+ <div id="layersPage" class="studioPage" hidden>
+  <h3>Architecture</h3>
+  <div class="choice" id="layersList">
+   <button data-layer="wire" aria-pressed="false">Wireframe</button>
+   <button data-layer="clay" aria-pressed="false">Clay</button>
+   <button data-layer="material" aria-pressed="false">Materials</button>
+   <button data-layer="lit" aria-pressed="true">Final light</button>
+  </div>
+  <p id="layerDesc">The finished city with sun, haze and reflections.</p>
+  <label class="checkRow"><input id="perfCheck" type="checkbox">Performance monitor</label>
+  <p>Frame rate, triangles and render size stay in this tab. No tracking or uploads.</p>
+ </div>
+ <div id="directorPage" class="studioPage" hidden>
+  <div class="studioRow"><label for="focalControl">Lens · 36 mm sensor</label><output id="focalValue" for="focalControl"></output></div>
+  <input id="focalControl" type="range" min="10" max="115" step=".5">
+  <div class="choice" id="prime"><button data-mm="18">18 mm</button><button data-mm="35">35 mm</button><button data-mm="70">70 mm</button></div>
+  <label class="checkRow"><input type="checkbox" id="thirdsCheck">Composition grid</label>
+  <button class="accent" id="studioStill" data-icon="camera">Save PNG</button>
+  <button class="subButton" id="studioUSD">Export USD camera</button>
+  <button class="subButton" id="studioLink">Copy link to this shot</button>
+  <input type="text" readonly hidden id="shotLink" aria-label="Camera link">
+  <p>The grid and controls stay out of the export.</p>
+ </div>
+</section>
+<div id="thirds" aria-hidden="true" hidden></div>
+<div id="performance" hidden><span id="rate">Idle</span><span id="triangleCount"></span><span id="renderSize"></span></div>
+<section id="routeBar" hidden aria-label="Aerial tour">
+ <button id="routePause" aria-label="Pause flight">Pause</button>
+ <input type="range" min="0" max="1000" value="0" id="routePosition" aria-label="Flight position">
+ <span id="routeName">Blackwater Bay</span>
+ <button id="routeExit">Exit</button>
+</section>
+<div id="flightPad" hidden>
+ <button data-plane="q" aria-label="Descend">−</button>
+ <button data-plane="w" aria-label="Forward">↑</button>
+ <button data-plane="e" aria-label="Climb">+</button>
+ <button data-plane="a" aria-label="Left">←</button>
+ <button data-plane="s" aria-label="Backward">↓</button>
+ <button data-plane="d" aria-label="Right">→</button>
+</div>
+<button id="leaveFlight" hidden>End free flight</button>

@@ -114,6 +114,7 @@ function syncHeader(){
  $('stage').classList.toggle('ruling',S.measuring||S.inspection);
  document.title=view.title+' · King’s Landing';
  paintStrip();syncLight();setComparisonUI();fieldCaption();walkDisplay();
+ if(S.mode==='model'){syncClock();if(edition.sound)updateSound()}
  if(S.walk){
   $('travelLabel').textContent='Orbit';icon($('travelBtn'),'orbit');attr($('travelBtn'),false);
   $('travelBtn').title='Leave Walk and orbit · V';
@@ -130,6 +131,7 @@ function syncLight(){
  if(S.mode==='model')$('period').textContent=headings[S.light]+(S.angle||S.lift?' · Custom':'');
 }
 function setLightBox(show){
+ if(show)studioOpen(false);
  if(show&&S.placing)leaveWalk();
  if(show&&S.inspection)surveyToggle(false);
  S.sunOpen=show&&S.mode==='model';
@@ -137,6 +139,7 @@ function setLightBox(show){
  $('lightBox').hidden=!S.sunOpen;$('lightBtn').setAttribute('aria-expanded',String(S.sunOpen));
 }
 function setSun(key,angle=0,lift=0,moving=false){
+ stopDay();edition.hour=null;
  S.light=key;S.angle=angle;S.lift=lift;syncLight();
  if(S.mode==='model'&&city&&city.ready){
   city.changeSun(key,angle,lift);

@@ -108,6 +108,7 @@ function moveModel(k,fast){
 function controls(ev){
  if(ev.defaultPrevented||ev.metaKey||ev.ctrlKey||ev.altKey||$('atlas').open||$('guide').open||$('cameraLab').open)return;
  const k=ev.key.toLowerCase();
+ if(handleStudioKey(ev,k)){ev.preventDefault();return}
  if(k==='escape'){
   if(S.sunOpen)setLightBox(false);else if(S.measuring)setMeasure(false);else if(S.inspection)surveyToggle(false);else if(S.walk||S.placing)leaveWalk();else if(lightWipe.wanted)compareLight();else if(S.hide)setUI(true);
   return;
@@ -181,7 +182,7 @@ function initInteraction(){
   const canvas=$(surface);
   canvas.addEventListener('webglcontextlost',e=>{
    e.preventDefault();
-   if(surface==='scene'){city=null;cityWork=null;inFlight=null}
+   if(surface==='scene'){haltAir();cancelRefinement();city=null;cityWork=null;inFlight=null}
    else skyBox=null;
    if((surface==='scene'&&S.mode==='model')||(surface==='sphere'&&S.mode==='tour')){
     ++S.sequence;reportIssue(Error('The browser paused graphics to free memory. You can still use the gallery or reload the viewer.'));
@@ -194,5 +195,5 @@ function initInteraction(){
 }
 try{
  initToolbar();initComparison();initSurvey();initWalk();initCamera();initInteraction();
- selectView('gallery',0);
+ initStudio();startEdition().catch(reportIssue);
 }catch(e){reportIssue(e)}

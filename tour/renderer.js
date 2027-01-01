@@ -200,6 +200,8 @@ class CityRenderer{
    }
    gl.bindVertexArray(null);
   }
+  this.stillGroups=this.draws.filter(it=>!actorType(it.number));
+  this.motionGroups=this.draws.filter(it=>actorType(it.number));
   this.size=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),4096);
   this.nearSize=Math.min(this.size,window.innerWidth>730?3072:2048);
   this.blockerRead=gl.createSampler();
@@ -425,7 +427,7 @@ class CityRenderer{
    return false;
   });
  }
- drawList(shader,list=this.draws){
+ drawList(shader,list=this.draws,edges=null){
   const gl=this.gl;
   let n=0;
   for(const item of list){
@@ -433,17 +435,24 @@ class CityRenderer{
    if(!a0)continue;
    shader.set('MinP',mn);shader.set('Span',delta);
 
+   if(shader===this.actors)shader.set('Actor',actorType(item.number));
    if(item.load){
     if(!item.pieces){item.pieces=item.load();this.resident.push(item)}
     item.used=performance.now();
    }
-   if(item.pieces){n+=drawCompact(gl,item,this.quick);continue}
+   if(item.pieces){n+=drawCompact(gl,item,this.quick,edges);continue}
    gl.bindVertexArray(stage);
    if(this.quick){
     if(item.quick)gl.drawElementsInstanced(gl.TRIANGLES,item.quick,type,io,a0);
     n+=item.quick*a0;continue;
    }
    const step=type===gl.UNSIGNED_INT?4:2;
+   if(edges){
+    if(low)edgeDraw(gl,edges,type,low,io,a0);
+    if(a1&&mid>low)edgeDraw(gl,edges,type,mid-low,io+low*step,a1);
+    if(a2&&high>mid)edgeDraw(gl,edges,type,high-mid,io+mid*step,a2);
+    continue;
+   }
    if(item.sections&&this.planes&&(!this.draft||item.dock)){
     n+=item.dock&&this.occlusion?drawPier(this,item,this.occlusion):drawSections(gl,item,this.planes,step,this.occlusion);continue;
    }
@@ -465,11 +474,11 @@ class CityRenderer{
   const g=this.gl;
   s.use();s.all(view);s.all(rig);s.set('Simple',simple);s.set('ShadowTexel',1/this.size);
   s.tex('Grain',0,this.grain);
-  if(s===this.main){
+  if(s===this.main||s===this.actors){
    g.bindSampler(7,this.blockerRead);s.tex('Blockers',7,this.close.depth);s.tex('SunMiddle',8,this.intermediate.depth);s.tex('SurfaceData',9,this.reliefTex,g.TEXTURE_2D_ARRAY);
    s.tex('Lapping',6,this.grain);s.set('LocalWater',0);
   }else g.bindSampler(7,null);
-  s.tex('Environment',1,this.sky[LIGHTS[this.key].sky]);
+  s.tex('Environment',1,this.sky[edition.hour===null?LIGHTS[this.key].sky:0]);
   s.tex('SunWide',2,this.wide.depth);s.tex('SunClose',3,this.close.depth);
   s.tex('Surface',4,this.texArray,g.TEXTURE_2D_ARRAY);s.tex('Palette',5,this.palette);
   s.tex('Elevations',11,this.roof.depth);s.tex('LightPoints',12,this.points);s.tex('LightCells',13,this.cells);
@@ -488,7 +497,17 @@ class CityRenderer{
   const tan=Math.tan(cam.fov*rad*.5),shift=(cam.shift||0)*2*aspect;
   const view={Fwd:a.f,Up:a.u,Right:a.r,Eye:eye,Fr:[tan*aspect,tan],Shift:shift,Planes:[Math.max(.073,Math.min(1.55,cam.range*.00141,Math.max(.088,(eye[2]-this.height(eye[0],eye[1]))*.026))),31000.]};
   this.draft=!!draft;
-  const lighting=rig(this.key,this.sunOffset,this.lift);
+  this.playback=null;
+  const lighting=studioLight(this);
+  if(!draft&&edition.layer!=='lit'){studyPass(this,view,lighting);return}
+  const moving=!draft&&edition.live&&edition.layer==='lit';
+  if(!moving&&this.cleanScene){this.destroy(this.cleanScene);this.cleanScene=null}
+  if(moving){
+   this.actors??=compile(this.gl,studioVertex,cityFrag);
+   if(this.cleanScene?.w!==w||this.cleanScene?.h!==h){
+    this.destroy(this.cleanScene);this.cleanScene=this.target(w,h);
+   }
+  }
   const wide=[-740,487,45,1535],step=cam.range<105?7.:35.;
   if(!this.ambientBuilt){
    this.shadow(view,{Sun:[0.,0.,1.],SU:[0.,1.,0.],SR:[1.,0.,0.]},[-740,487,0,1184],this.roof);
@@ -507,7 +526,7 @@ class CityRenderer{
   const c=[Math.round(pivot[0]/step)*step,Math.round(pivot[1]/step)*step,Math.round(pivot[2]/step)*step,half];
   const detail=cam.range<2421.;
   lighting.Wide=wide;lighting.Close=c;lighting.Middle=section;
-  const cache=[this.key,this.sunOffset,this.lift].join('/');
+  const cache=[this.key,this.sunOffset,this.lift,edition.hour].join('/');
   if(this.shadowKey!==cache&&(!draft||this.draftKey!==cache)){
    this.shadow(view,lighting,wide,this.wide,draft);
    this.draftKey=cache;this.shadowKey=draft?null:cache;
@@ -534,7 +553,7 @@ class CityRenderer{
    this.drawList(s);this.mirrorClip=false;
   }
   if(pool)reflect();
-  this.bind(this.drawn);this.setupCommon(s,view,lighting,draft?1:0);
+  this.bind(moving?this.cleanScene:this.drawn);this.setupCommon(s,view,lighting,draft?1:0);
   if(pool){
    s.tex('Lapping',6,this.mirror.rgb);s.set('LocalWater',1);s.set('ImageStep',[1/w,1/h]);
   }
@@ -566,32 +585,55 @@ class CityRenderer{
    }
   }
   else{
-   this.select(view,draft,false);this.tris=this.drawList(s);
+   this.select(view,draft,false);this.tris=this.drawList(s,moving?this.stillGroups:this.draws);
    this.occlusion=null;
   }
   let seaMirror=reflections&&!draft&&!pool;
   if(seaMirror){
    yield;
-   if(ground<100&&eye[2]<170)seaMirror=readDepthGrid(this,view).sea;
+   if(!moving&&ground<100&&eye[2]<170)seaMirror=readDepthGrid(this,view).sea;
    if(seaMirror)reflect();
   }
   if(!draft)this.trim();
-  this.view=view;
-  if(this.canvas.width!==w)this.canvas.width=w;
-  if(this.canvas.height!==h)this.canvas.height=h;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
-  gl.disable(gl.DEPTH_TEST);
-  const post=this.post;this.setupCommon(post,view,lighting,draft?2:0);post.set('SeaMirror',seaMirror?1:0);
-  post.set('Pixel',[1/w,1/h]);
-  post.tex('SceneBuffer',6,this.drawn.rgb);post.tex('Depth',7,this.drawn.depth);
-  post.tex('Reflected',8,this.mirror.rgb);post.tex('RefDepth',9,this.mirror.depth);
-  post.tex('Heights',10,this.heights);post.tex('Swell',14,this.swell);post.tex('Tracks',15,this.tracks);
-  gl.drawArrays(gl.TRIANGLES,0,3);
+  presentSize(this,view);
+  if(moving&&seaMirror)this.select(view,false,false);
+  const state={w,h,view,lighting,draft,seaMirror,moving,pool,detail};
+  if(moving||!draft&&edition.weather==='rain')this.playback=state;
+  this.present(state);
+  if(this.playback)queueAtmosphere();
   if(!this.checked){
    const error=gl.getError();
    if(error!==gl.NO_ERROR)throw Error('WebGL error '+error);
    this.checked=true;
   }
+ }
+ present({w,h,view,lighting,draft,seaMirror,moving,pool,detail}){
+  const gl=this.gl,seconds=performance.now()*.001%3600;
+  if(moving){
+   // Copy the cached static colour and depth. Only moving meshes and the
+   // sea/sky composite need drawing while the observer is standing still.
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.cleanScene.f);
+   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,this.drawn.f);
+   gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,this.drawn.f);gl.viewport(0,0,w,h);
+   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+   const a=this.actors;this.setupCommon(a,view,lighting,0);
+   a.set('Reflect',0);a.set('Detail',detail?1:0);a.set('Seconds',seconds);
+   this.drawList(a,this.motionGroups);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
+  gl.disable(gl.DEPTH_TEST);
+  const atmosphere=moving||edition.weather==='rain';
+  if(atmosphere)this.wetPost??=compile(gl,quadVtx,atmosphereFragment);
+  const post=atmosphere?this.wetPost:this.post;this.setupCommon(post,view,lighting,draft?2:0);post.set('SeaMirror',seaMirror?1:0);
+  if(atmosphere){
+   post.set('Seconds',seconds);post.set('Rain',edition.weather==='rain'?1:0);
+  }
+  post.set('Pixel',[1/w,1/h]);
+  post.tex('SceneBuffer',6,this.drawn.rgb);post.tex('Depth',7,this.drawn.depth);
+  post.tex('Reflected',8,this.mirror.rgb);post.tex('RefDepth',9,this.mirror.depth);
+  post.tex('Heights',10,this.heights);post.tex('Swell',14,this.swell);post.tex('Tracks',15,this.tracks);
+  gl.drawArrays(gl.TRIANGLES,0,3);
  }
  focusAt(u,v){
   const {Eye:eye,Fwd,Right,Up,Shift,Fr}=this.view;

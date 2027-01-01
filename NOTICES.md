@@ -70,3 +70,18 @@ The project uses [Poly Haven assets under CC0](https://polyhaven.com/license), i
 - [wooden_crate_02](https://polyhaven.com/a/wooden_crate_02)
 - [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01)
 - [worn_brick_wall](https://polyhaven.com/a/worn_brick_wall)
+
+## Portfolio photography
+
+These two references appear in the architecture comparison. The original files are supplied unchanged. The page crops the display to fit the comparison.
+
+- [Girona Cathedral](https://commons.wikimedia.org/wiki/File:Girona_031.JPG) by Georges Jansoone (JoJan), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- [Itálica amphitheater](https://commons.wikimedia.org/wiki/File:Italica_anfiteatro_01.jpg) by José María González-Serna, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+
+## Type and sound
+
+[Cormorant Garamond](portfolio/fonts/cormorantgaramond-OFL.txt) and [DM Sans](portfolio/fonts/dmsans-OFL.txt) are served locally under the SIL Open Font License 1.1. The film uses the project's original score and ambience. The interactive sound loops come from the project sound design.
+
+## Process
+
+Margulan Baizhakyp directed this personal project with Codex assistance on procedural modeling, code, camera choreography, postproduction, documentation and tests. The stills, panoramas, study layers and film depict the project model. The two location photographs above are shown separately.

@@ -36,7 +36,7 @@ The arguments are shot key, output folder under `film/cuts/`, width, samples and
 
 ## Finish a complete sequence
 
-This is the production recipe for a full render. The release includes only the first 393 rendered frames as a preview. Before assembling, render each shot with its key as both shot and folder, at width 2560, and extract the mix as above.
+This is the production recipe for a full render. The [finished film](https://mbaizhakyp.github.io/kings-landing/#film) runs for exactly 30 seconds. Before assembling, render each shot with its key as both shot and folder, at width 2560, and extract the mix as above.
 
 The included build helper targets macOS with Apple Clang and Homebrew libomp and libpng. The Python commands require NumPy, FFmpeg with libx264, and ffprobe.
 
@@ -46,3 +46,7 @@ python3 film/master.py deck garden linen stairs bells bay
 python3 film/master.py assemble
 python3 film/qc.py film/stage/master.mp4 whole
 ```
+
+## Web deliverables
+
+After assembly, run `portfolio/video.sh film/stage/master.mp4 film/stage/bay.mp4` from the repository root. This uses FFmpeg and cwebp. The site streams a 1920 × 864 H.264 copy with stereo AAC and an optional silent five-second opening. The opening stops just before the final fade. The film itself uses straight cuts. Run `python3 tests/check_film.py` to decode both web videos.

@@ -1,0 +1,3 @@
+@font-face{font-family:Cormorant;src:url(fonts/cormorantgaramond.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:DM;src:url(fonts/dmsans.woff2) format('woff2');font-weight:400 700;font-display:swap}
+html[data-portfolio]{--sans:DM,Arial,sans-serif;--serif:Cormorant,Georgia,serif}

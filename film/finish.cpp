@@ -209,7 +209,12 @@ static void grade(const vector<Vec>&a, vector<uint16_t>&dest,int index,float lev
         air=hot;blur(air,w2,h2,atmos);blur(air,w2,h2,atmos);blur(air,w2,h2,atmos);
     }
     float fade=1.f;
-    if(scene=="bay")fade=ease((N-index)/14.f);
+    if(scene=="bay"){
+        // A small linear component keeps the penultimate exposure above
+        // the 8-bit AVC black floor without changing the cut length.
+        const float tail=std::min(1.f,(N-index)/14.f);
+        fade=.75f*ease(tail)+.25f*tail;
+    }
     float gain=scene=="deck"?1.025f+.055f*(1.f-ease(progress*1.55f)):scene=="garden"?1.005f:scene=="linen"?1.058f:scene=="stairs"?.997f:scene=="bay"?1.006f+evening*.073f:1.006f;
     float pedestal=scene=="linen"?3.4f:scene=="deck"?1.4f:0.7f;
     float detail=scene=="bay"?.27f:scene=="bells"?.33f:.275f;

@@ -10,9 +10,9 @@ from stream import split_mesh
 
 ROOT = Path(__file__).resolve().parent
 MEDIA = ROOT / "media"
-SOURCES = ("math", "shading", "streaming", "rays", "visibility", "renderer")
+SOURCES = ("math", "shading", "streaming", "rays", "visibility", "edition", "renderer")
 CONTROLS = ("layout", "world", "compare", "survey", "ground",
-            "onfoot", "lanes", "camera", "interaction")
+            "onfoot", "lanes", "camera", "studio", "interaction")
 DATA = {"MODEL": "geo/city", "INDEX": "index", "TABLE": "table", "FARMS": "farms"}
 ITEM = re.compile(rb'<script id="bin-([A-Za-z0-9_-]+)" type="application/octet-stream">([A-Za-z0-9+/=]+)</script>')
 
@@ -45,8 +45,8 @@ def unpack(page, manifest):
         raise ValueError(f"Missing media: {sorted(set(manifest)-seen)}")
 
 def build(target, manifest, web=False):
-    template = read("main.html").replace("@@CSS@@", read("style.css")).replace("@@ICONS@@", read("icons.svg"))
-    before, after = template.split("@@FILES@@")
+    template = read("main.html").replace("@@CSS@@", read("style.css") + read("studio.css")).replace("@@ICONS@@", read("icons.svg"))
+    before, after = template.replace("@@STUDIO@@", read("studio.html")).split("@@FILES@@")
     target.parent.mkdir(parents=True, exist_ok=True)
     if web:
         (target.parent / "media").mkdir(exist_ok=True)

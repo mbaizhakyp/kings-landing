@@ -196,7 +196,7 @@ function compactMesh(g,blob,row,normalOffset){
  }
  return pieces;
 }
-function drawCompact(g,item,quick){
+function drawCompact(g,item,quick,edges){
  const limits=quick?[item.quick]:[item.low,item.mid,item.high],instances=[item.a0,item.a1,item.a2];
  let n=0;
  for(const piece of item.pieces){
@@ -205,7 +205,9 @@ function drawCompact(g,item,quick){
    if(!instances[i])break;
    const a=Math.max(piece.first,i?limits[i-1]:0),b=Math.min(piece.end,limits[i]);
    if(b<=a)continue;
-   g.drawElementsInstanced(g.TRIANGLES,b-a,g.UNSIGNED_SHORT,2*(a-piece.first),instances[i]);n+=(b-a)*instances[i];
+   if(edges)edgeDraw(g,edges,g.UNSIGNED_SHORT,b-a,2*(a-piece.first),instances[i]);
+   else g.drawElementsInstanced(g.TRIANGLES,b-a,g.UNSIGNED_SHORT,2*(a-piece.first),instances[i]);
+   n+=(b-a)*instances[i];
   }
  }
  return n;
