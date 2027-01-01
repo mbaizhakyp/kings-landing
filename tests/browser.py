@@ -28,7 +28,7 @@ def healthy():
 
 def settle():
     p.wait_for_timeout(260)
-    p.wait_for_function('!S.loading && !request && !refinement && !city.draft')
+    p.wait_for_function('typeof S!=="undefined" && !S.loading && !request && !refinement && !city.draft')
     healthy()
 
 with sync_playwright() as w:
@@ -86,7 +86,7 @@ with sync_playwright() as w:
         click('#returnGallery')
     elif args.studio:
         click('.gold')
-        p.wait_for_function('!S.loading && (city?.ready || !$("failure").hidden)')
+        p.wait_for_function('typeof S!=="undefined" && !S.loading && (city?.ready || !$("failure").hidden)')
         healthy()
         settle()
         capture('city')
@@ -149,13 +149,13 @@ with sync_playwright() as w:
         p.wait_for_function('!!S.walk')
         settle()
         click('button[data-mode=tour]')
-        p.wait_for_function('!S.loading && S.mode==="tour"')
+        p.wait_for_function('typeof S!=="undefined" && !S.loading && S.mode==="tour"')
         assert p.evaluate('$("failure").hidden && citySound.paused')
         click('button[data-mode=gallery]')
         print('Studio, flight, exports, walking and panorama passed',flush=True)
     else:
         p.goto(urljoin(args.url,'atlas.html'))
-    p.wait_for_function('!S.loading && S.mode==="gallery" && $("plate").naturalWidth>0')
+    p.wait_for_function('typeof S!=="undefined" && !S.loading && S.mode==="gallery" && $("plate").naturalWidth>0')
     click('#mapBtn')
     p.wait_for_selector('#atlas[open]')
     click('#mapClose')
